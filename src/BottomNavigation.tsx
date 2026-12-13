@@ -35,7 +35,7 @@ export default function BottomNavigation({
       <div className="bottom-navigation-items">
         {destinations.map((destination) => {
           const currentPage = view === destination.view
-          const parentSection = (view === 'assistant' && destination.view === 'goals') || ((view === 'cards' || view === 'invoice') && destination.view === 'home')
+          const parentSection = (view === 'cards' || view === 'invoice') && destination.view === 'home'
           return <button
             className="bottom-navigation-item"
             key={destination.view}
@@ -48,7 +48,7 @@ export default function BottomNavigation({
             <span>{destination.label}</span>
           </button>
         })}
-        <button className="bottom-navigation-item bottom-navigation-premium" type="button" data-active={view === 'premium'} aria-current={view === 'premium' ? 'page' : undefined} aria-label="Conhecer o Flux Plus" title="Flux Plus" onClick={() => onNavigate('premium')}><span className="bottom-navigation-icon"><Icon name="spark" /><span className="bottom-navigation-premium-badge">PLUS</span></span><span>IA</span></button>
+        <button className="bottom-navigation-item bottom-navigation-premium" type="button" data-active={view === 'premium' || view === 'assistant'} aria-current={view === 'premium' ? 'page' : view === 'assistant' ? 'location' : undefined} aria-label="Conhecer o Flux Plus" title="Flux Plus" onClick={() => onNavigate('premium')}><span className="bottom-navigation-icon"><Icon name="spark" /><span className="bottom-navigation-premium-badge">PLUS</span></span><span>IA</span></button>
       </div>
       <button className="desktop-nav-profile" type="button" onClick={onOpenAccount} aria-label={unreadNotifications > 0 ? `Abrir conta (${unreadNotifications} notificações não lidas)` : 'Abrir conta'}>
         <span className="desktop-nav-greeting"><span>Olá,</span><strong>{firstName}</strong></span>

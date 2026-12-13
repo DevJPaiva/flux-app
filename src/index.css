@@ -315,7 +315,7 @@
 .input-icon { position: relative; }.input-icon svg { position: absolute; z-index: 1; left: 14px; top: 15px; color: var(--eg-muted); }.input-icon input { padding-left: 44px; }
 .account-sheet { display: grid; gap: 10px; }
 .account-person { display: flex; align-items: center; gap: 13px; padding: 14px; border-radius: 20px; background: var(--eg-surface); }
-.account-person > div { display: grid; gap: 3px; }.account-person span { color: var(--eg-secondary); font-size: 12px; }
+.account-person > div { display: grid; gap: 3px; }.account-person span:not(.avatar-initial) { color: var(--eg-secondary); font-size: 12px; }
 .account-sheet > button { display: flex; justify-content: space-between; align-items: center; min-height: 55px; padding: 0 15px; border: 0; border-radius: 16px; background: var(--eg-surface); text-align: left; cursor: pointer; }
 .toggle { width: 40px; height: 22px; padding: 3px; border-radius: 99px; background: var(--eg-border); }.toggle::after { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--eg-text); }
 .account-sheet .logout { margin-top: 7px; justify-content: center; color: var(--eg-danger); }
