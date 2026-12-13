@@ -89,7 +89,7 @@ export function CardForm({ card, onSave, onDelete }: { card?: Card; onSave: (car
     <label><span>Apelido</span><input name="name" defaultValue={card?.name} placeholder="Ex.: Principal" required maxLength={24} /></label>
     <div className="field-grid"><label><span>Últimos 4 dígitos</span><input name="end" defaultValue={card?.end} inputMode="numeric" pattern="[0-9]{4}" maxLength={4} placeholder="0000" required /></label><label><span>Vence em quantos dias?</span><input type="number" name="due" defaultValue={card?.due ?? 8} min={1} max={31} required /></label></div>
     <div className="field-grid"><label><span>Limite total (R$)</span><input name="limit" defaultValue={card?.limit} inputMode="decimal" placeholder="3.000,00" required /></label><label><span>Fatura atual (R$)</span><input name="bill" defaultValue={card?.bill ?? 0} inputMode="decimal" required /></label></div>
-    <label><span>Cor do cartão</span><select name="tone" aria-label="Cor do cartão" defaultValue={card?.tone || 'gradient'}><option value="gradient">Degradê Flux</option><option value="lilac">Azul-petróleo</option><option value="white">Off-white</option></select></label>
+    <label><span>Cor do cartão</span><select name="tone" aria-label="Cor do cartão" defaultValue={card?.tone || 'gradient'}><option value="gradient">Degradê Flux</option><option value="lilac">Cinza-azulado (Mist)</option><option value="white">Off-white (Canvas)</option></select></label>
     <FormError text={error} />
     <button className="primary-button">Salvar {card ? 'alterações' : 'cartão'}<Icon name="check" /></button>
     {card && onDelete && <button className="danger-button form-danger-button" type="button" onClick={onDelete}><Icon name="trash" size={16} />Excluir cartão</button>}

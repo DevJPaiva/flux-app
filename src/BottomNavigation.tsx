@@ -26,7 +26,7 @@ export default function BottomNavigation({
   return <div className="bottom-navigation-dock"><nav className="bottom-navigation" aria-label="Navegação principal">
     <div className="desktop-nav-bar">
       <button className="desktop-nav-brand" type="button" onClick={() => onNavigate('home')} aria-label="Flux — Ir para Home">
-        <Brand showMark={false} />
+        <Brand height={24} />
       </button>
       <div className="bottom-navigation-items">
         {destinations.map((destination) => {

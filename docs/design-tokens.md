@@ -1,6 +1,6 @@
 # Flux Design System — Design Tokens
 
-Documentação oficial dos Design Tokens da aplicação **Flux**, sincronizada com o arquivo Figma ([Flux no Figma](https://www.figma.com/design/ScAJh7BuTPJNXzYojLnfXW/flux?node-id=0-1)) e baseada em `src/index.css`.
+Documentação oficial dos Design Tokens da aplicação **Flux**, baseada na nova paleta visual (`Canvas`, `Mist`, `Cornflower`, `Pear`, `Black`) e implementada em `src/index.css`.
 
 ## Arquitetura de Coleções
 
@@ -15,64 +15,61 @@ Os tokens são organizados em **duas coleções principais** usando **kebab-case
 
 ### 1.1 Cores Primitivas
 
-#### Primary (Lilac)
+#### Paleta Base Flux (5 Cores Oficiais)
+| Nome | Valor Hex | CSS Variable (`WEB`) | Papel |
+|---|---|---|---|
+| `Canvas` | `#fbfbf8` | `var(--flux-canvas)` | Fundo Light, texto principal Dark, cartão off-white |
+| `Mist` | `#dbe3e9` | `var(--flux-mist)` | Superfície suave, cartão Mist, texto suave Dark |
+| `Cornflower` | `#6aa6da` | `var(--flux-cornflower)` | Acento secundário, IA/Assistente, gradiente Hero/Cartão |
+| `Pear` | `#e1e5ac` | `var(--flux-pear)` | Ação primária Dark, progresso, gradiente Hero/Orçamento |
+| `Black` | `#121212` | `var(--flux-black)` | Fundo Dark, texto principal Light, texto sobre cores de marca |
+
+#### Primary (Cornflower / Mist)
 | Token (Figma) | Valor Hex | CSS Variable (`WEB`) |
 |---|---|---|
-| `color/primary-50` | `#faf7fd` | `var(--eg-primary-50)` |
-| `color/primary-100` | `#f1e8fb` | `var(--eg-primary-100)` |
-| `color/primary-200` | `#e3cff6` | `var(--eg-primary-200)` |
-| `color/primary-300` | `#d3b2f0` | `var(--eg-primary-300)` |
-| `color/primary-400` | `#c392ec` | `var(--eg-primary-400)` |
-| `color/primary-500` | `#c392ec` | `var(--eg-primary-500)` |
-| `color/primary-600` | `#a875cb` | `var(--eg-primary-600)` |
-| `color/primary-700` | `#865aa5` | `var(--eg-primary-700)` |
-| `color/primary-800` | `#624277` | `var(--eg-primary-800)` |
-| `color/primary-900` | `#3f2a4d` | `var(--eg-primary-900)` |
+| `color/primary-50` | `#f3f7fa` | `var(--eg-primary-50)` |
+| `color/primary-100` | `#dbe3e9` | `var(--eg-primary-100)` |
+| `color/primary-200` | `#bed3e6` | `var(--eg-primary-200)` |
+| `color/primary-300` | `#93bce1` | `var(--eg-primary-300)` |
+| `color/primary-400` | `#6aa6da` | `var(--eg-primary-400)` |
+| `color/primary-500` | `#6aa6da` | `var(--eg-primary-500)` |
+| `color/primary-600` | `#4d8cc4` | `var(--eg-primary-600)` |
+| `color/primary-700` | `#366ea2` | `var(--eg-primary-700)` |
+| `color/primary-800` | `#254f78` | `var(--eg-primary-800)` |
+| `color/primary-900` | `#18324c` | `var(--eg-primary-900)` |
 
-#### Neutral (Escala de Cinzas e Superfícies)
+#### Neutral (Escala Canvas / Mist / Black)
 | Token (Figma) | Valor Hex | CSS Variable (`WEB`) |
 |---|---|---|
 | `color/neutral-0` | `#ffffff` | `var(--eg-secondary-50)` |
-| `color/neutral-50` | `#fafafa` | `var(--eg-secondary-100)` |
-| `color/neutral-75` | `#f8f7f8` | `var(--flux-neutral-75)` |
-| `color/neutral-100` | `#f6f5f6` | `var(--eg-secondary-500)` |
-| `color/neutral-150` | `#f3f3f3` | `var(--eg-secondary-200)` |
-| `color/neutral-200` | `#e8e8e8` | `var(--eg-secondary-300)` |
-| `color/neutral-250` | `#dadada` | `var(--eg-secondary-400)` |
-| `color/neutral-300` | `#cccccc` | `var(--eg-secondary-600)` |
-| `color/neutral-350` | `#c7c7c7` | `var(--flux-neutral-350)` |
-| `color/neutral-400` | `#a3a3a3` | `var(--eg-secondary-700)` |
-| `color/neutral-500` | `#999999` | `var(--flux-neutral-500)` |
-| `color/neutral-600` | `#6b6b6b` | `var(--eg-secondary-800)` |
-| `color/neutral-700` | `#404040` | `var(--flux-neutral-700)` |
-| `color/neutral-750` | `#383838` | `var(--eg-secondary-900)` |
-| `color/neutral-800` | `#2c2c2c` | `var(--flux-neutral-800)` |
-| `color/neutral-850` | `#222222` | `var(--flux-neutral-850)` |
-| `color/neutral-900` | `#1a1a1a` | `var(--flux-neutral-900)` |
-| `color/neutral-950` | `#0a0a0a` | `var(--flux-neutral-950)` |
-| `color/neutral-1000` | `#000000` | `var(--flux-neutral-1000)` |
+| `color/neutral-50` | `#fbfbf8` | `var(--eg-secondary-100)` |
+| `color/neutral-100` | `#fbfbf8` | `var(--eg-secondary-500)` |
+| `color/neutral-150` | `#f2f5f7` | `var(--eg-secondary-200)` |
+| `color/neutral-200` | `#e5eaee` | `var(--eg-secondary-300)` |
+| `color/neutral-250` | `#dbe3e9` | `var(--eg-secondary-400)` |
+| `color/neutral-300` | `#c3cdd5` | `var(--eg-secondary-600)` |
+| `color/neutral-400` | `#8a95a0` | `var(--eg-secondary-700)` |
+| `color/neutral-600` | `#5a6570` | `var(--eg-secondary-800)` |
+| `color/neutral-750` | `#2e343a` | `var(--eg-secondary-900)` |
+| `color/neutral-800` | `#202428` | `var(--eg-elevated)` (Dark) |
+| `color/neutral-850` | `#181a1c` | `var(--eg-surface)` (Dark) |
+| `color/neutral-900` | `#121212` | `var(--flux-black)` |
 
-#### Mint (Ação / Destaque)
+#### Pear (Ação / Progresso)
 | Token (Figma) | Valor Hex | CSS Variable (`WEB`) |
 |---|---|---|
-| `color/mint-100` | `#e8f7f4` | `var(--flux-mint-100)` |
-| `color/mint-200` | `#a8e3d8` | `var(--flux-mint-200)` |
-| `color/mint-300` | `#85d5c8` | `var(--eg-mint)` |
-| `color/mint-400` | `#67bcae` | `var(--flux-mint-400)` |
-| `color/mint-500` | `#59b6a8` | `var(--eg-mint-deep)` |
-| `color/mint-600` | `#449d90` | `var(--flux-mint-600)` |
-| `color/mint-700` | `#3e8f83` | `var(--flux-mint-700)` |
+| `color/pear-300` | `#e1e5ac` | `var(--eg-pear)` / `var(--eg-mint)` |
+| `color/pear-500` | `#cbd187` | `var(--eg-pear-deep)` / `var(--eg-mint-deep)` |
 
-#### Plum, Teal & Gold (Superfícies Tingidas e Chip de Cartão)
-| Token (Figma) | Valor Hex | CSS Variable (`WEB`) |
+#### Gradientes Flux (`128deg`)
+| Token | Valor CSS | CSS Variable (`WEB`) |
 |---|---|---|
-| `color/plum-700` | `#5c4b6b` | `var(--flux-plum-700)` |
-| `color/plum-800` | `#40354b` | `var(--flux-plum-800)` |
-| `color/plum-850` | `#3a3044` | `var(--flux-plum-850)` |
-| `color/plum-900` | `#312b38` | `var(--flux-plum-900)` |
-| `color/teal-900` | `#24332f` | `var(--flux-teal-900)` |
-| `color/gold-200` | `#dbd2b2` | `var(--flux-gold-200)` |
-| `color/gold-600` | `#94886c` | `var(--flux-gold-600)` |
+| `gradient/brand-hero` | `linear-gradient(128deg, #6aa6da 0%, #dbe3e9 44%, #e1e5ac 100%)` | `var(--eg-gradient-brand)` |
+| `gradient/wallet-card` | `linear-gradient(128deg, #6aa6da 0%, #e1e5ac 75%)` | `var(--eg-gradient-card)` |
+| `gradient/spend-hero` | `linear-gradient(128deg, #e1e5ac 0%, #dbe3e9 100%)` | `var(--eg-gradient-spend)` |
+| `gradient/assistant` | `linear-gradient(128deg, #6aa6da 0%, #dbe3e9 100%)` | `var(--eg-gradient-assistant)` |
+| `gradient/surface-soft` (Dark) | `linear-gradient(128deg, #1b242d 0%, #243342 52%, #2b3528 100%)` | `var(--eg-gradient-soft)` |
+| `gradient/surface-soft` (Light) | `linear-gradient(128deg, #dbe3e9 0%, #eef2f5 52%, #eff2d2 100%)` | `var(--eg-gradient-soft)` |
 
 #### Danger (Erro / Ação Destrutiva)
 | Token (Figma) | Valor Hex | CSS Variable (`WEB`) |
@@ -108,7 +105,6 @@ Os tokens são organizados em **duas coleções principais** usando **kebab-case
 |---|---|---|---|
 | `font/family-heading` | `STRING` | `Bricolage Grotesque` | `var(--eg-font-heading)` |
 | `font/family-body` | `STRING` | `Geist` | `var(--eg-font-body)` |
-| `font/family-mono` | `STRING` | `Geist Mono` | `var(--flux-font-mono)` |
 | `font/weight-regular` | `STRING` | `Regular` | `var(--flux-font-weight-regular)` |
 | `font/weight-medium` | `STRING` | `Medium` | `var(--flux-font-weight-medium)` |
 | `font/weight-semibold` | `STRING` | `SemiBold` | `var(--flux-font-weight-semibold)` |
@@ -177,41 +173,43 @@ Escala para sobreposições (bandeira de cartão, empilhamento, badges):
 Todos os tokens semânticos utilizam **kebab-case** e apontam via **alias (`VARIABLE_ALIAS`)** para `Primitives`.
 
 ### 2.1 Cores Semânticas — Fundos e Superfícies (`FRAME_FILL`, `SHAPE_FILL`)
-| Token Semântico | Alias (`Dark`) | Alias (`Light`) | CSS Variable (`WEB`) |
+| Token Semântico | Valor (`Dark`) | Valor (`Light`) | CSS Variable (`WEB`) |
 |---|---|---|---|
-| `color/bg-canvas` | `color/neutral-900` (`#1a1a1a`) | `color/neutral-75` (`#f8f7f8`) | `var(--eg-bg)` |
-| `color/bg-surface` | `color/neutral-850` (`#222222`) | `color/neutral-0` (`#ffffff`) | `var(--eg-surface)` |
-| `color/bg-elevated` | `color/neutral-800` (`#2c2c2c`) | `color/neutral-150` (`#f3f3f3`) | `var(--eg-elevated)` |
-| `color/bg-tint` | `color/plum-900` (`#312b38`) | `color/primary-50` (`#faf7fd`) | `var(--eg-tint)` |
-| `color/bg-tint-strong` | `color/plum-800` (`#40354b`) | `color/primary-100` (`#f1e8fb`) | `var(--eg-tint-strong)` |
-| `color/bg-card-offwhite` | `color/neutral-100` (`#f6f5f6`) | `color/neutral-100` (`#f6f5f6`) | `var(--eg-card)` |
-| `color/bg-danger` | `color/danger-900` (`#2a191d`) | `color/danger-50` (`#fcf0f1`) | `var(--eg-danger-bg)` |
-| `color/bg-backdrop` | `color/alpha-black-68` | `color/alpha-black-38` | `var(--eg-backdrop)` |
-| `color/bg-action` | `color/mint-300` (`#85d5c8`) | `color/mint-400` (`#67bcae`) | `var(--eg-action)` |
-| `color/bg-action-hover` | `color/mint-500` (`#59b6a8`) | `color/mint-600` (`#449d90`) | `var(--eg-action-hover)` |
-| `color/bg-action-wash` | `color/alpha-mint-14` | `color/alpha-mint-18` | `var(--eg-action-wash)` |
-| `color/bg-brand-primary` | `color/primary-500` (`#c392ec`) | `color/primary-500` (`#c392ec`) | `var(--eg-primary)` |
-| `color/bg-brand-deep` | `color/primary-700` (`#865aa5`) | `color/primary-700` (`#865aa5`) | `var(--eg-primary-700)` |
+| `color/bg-canvas` | `#121212` (Black) | `#fbfbf8` (Canvas) | `var(--eg-bg)` |
+| `color/bg-surface` | `#181a1c` | `#ffffff` | `var(--eg-surface)` |
+| `color/bg-elevated` | `#202428` | `#f2f5f7` | `var(--eg-elevated)` |
+| `color/bg-tint` | `#1d252e` | `#ebf0f4` | `var(--eg-tint)` |
+| `color/bg-tint-strong` | `#253240` | `#dbe3e9` (Mist) | `var(--eg-tint-strong)` |
+| `color/bg-card-offwhite` | `#fbfbf8` (Canvas) | `#fbfbf8` (Canvas) | `var(--eg-card)` |
+| `color/bg-card-mist` | `#dbe3e9` (Mist) | `#dbe3e9` (Mist) | `var(--eg-card-mist)` |
+| `color/bg-danger` | `#2a191d` | `#fcf0f1` | `var(--eg-danger-bg)` |
+| `color/bg-backdrop` | `rgba(18, 18, 18, 0.72)` | `rgba(18, 18, 18, 0.38)` | `var(--eg-backdrop)` |
+| `color/bg-action` | `#e1e5ac` (Pear) | `#121212` (Black) | `var(--eg-action)` |
+| `color/bg-action-hover` | `#cbd187` | `#2a3138` | `var(--eg-action-hover)` |
+| `color/bg-action-wash` | `rgba(225, 229, 172, 0.14)` | `rgba(106, 166, 218, 0.14)` | `var(--eg-action-wash)` |
+| `color/bg-brand-primary` | `#6aa6da` (Cornflower) | `#6aa6da` (Cornflower) | `var(--eg-primary)` |
+| `color/bg-brand-deep` | `#366ea2` | `#366ea2` | `var(--eg-primary-700)` |
 
 ### 2.2 Cores Semânticas — Texto (`TEXT_FILL`)
-| Token Semântico | Alias (`Dark`) | Alias (`Light`) | CSS Variable (`WEB`) |
+| Token Semântico | Valor (`Dark`) | Valor (`Light`) | CSS Variable (`WEB`) |
 |---|---|---|---|
-| `color/text-primary` | `color/neutral-100` (`#f6f5f6`) | `color/neutral-900` (`#1a1a1a`) | `var(--eg-text)` |
-| `color/text-secondary` | `color/neutral-350` (`#c7c7c7`) | `color/neutral-750` (`#383838`) | `var(--eg-secondary)` |
-| `color/text-muted` | `color/neutral-500` (`#999999`) | `color/neutral-750` (`#383838`) | `var(--eg-muted)` |
-| `color/text-soft` | `color/primary-100` (`#f1e8fb`) | `color/primary-800` (`#624277`) | `var(--eg-soft-text)` |
-| `color/text-accent` | `color/mint-300` (`#85d5c8`) | `color/mint-700` (`#3e8f83`) | `var(--eg-accent)` |
-| `color/text-on-brand` | `color/neutral-900` (`#1a1a1a`) | `color/neutral-900` (`#1a1a1a`) | `var(--eg-on-brand)` |
-| `color/text-danger` | `color/danger-300` (`#ffb3bb`) | `color/danger-600` (`#a53540`) | `var(--eg-danger)` |
+| `color/text-primary` | `#fbfbf8` (Canvas) | `#121212` (Black) | `var(--eg-text)` |
+| `color/text-secondary` | `#bcc6cf` | `#434e58` | `var(--eg-secondary)` |
+| `color/text-muted` | `#8a95a0` | `#5d6a76` | `var(--eg-muted)` |
+| `color/text-soft` | `#dbe3e9` (Mist) | `#254f78` | `var(--eg-soft-text)` |
+| `color/text-accent` | `#e1e5ac` (Pear) | `#255c8c` | `var(--eg-accent)` |
+| `color/text-on-brand` | `#121212` (Black) | `#121212` (Black) | `var(--eg-on-brand)` |
+| `color/text-on-action` | `#121212` (Black) | `#fbfbf8` (Canvas) | `var(--eg-on-action)` |
+| `color/text-danger` | `#ffb3bb` | `#a53540` | `var(--eg-danger)` |
 
 ### 2.3 Cores Semânticas — Bordas (`STROKE_COLOR`)
-| Token Semântico | Alias (`Dark`) | Alias (`Light`) | CSS Variable (`WEB`) |
+| Token Semântico | Valor (`Dark`) | Valor (`Light`) | CSS Variable (`WEB`) |
 |---|---|---|---|
-| `color/border-default` | `color/neutral-700` (`#404040`) | `color/neutral-300` (`#cccccc`) | `var(--eg-border)` |
-| `color/border-tint` | `color/plum-700` (`#5c4b6b`) | `color/primary-100` (`#f1e8fb`) | `var(--eg-tint-border)` |
-| `color/border-accent` | `color/mint-300` (`#85d5c8`) | `color/mint-700` (`#3e8f83`) | `var(--eg-accent)` |
-| `color/border-focus` | `color/mint-300` (`#85d5c8`) | `color/mint-400` (`#67bcae`) | `var(--eg-action)` |
-| `color/border-danger` | `color/danger-800` (`#5e343d`) | `color/danger-200` (`#eac4c9`) | `var(--eg-danger-border)` |
+| `color/border-default` | `#2c3138` | `#cfd9e1` | `var(--eg-border)` |
+| `color/border-tint` | `#364b60` | `#c5d3de` | `var(--eg-tint-border)` |
+| `color/border-accent` | `#e1e5ac` | `#255c8c` | `var(--eg-accent)` |
+| `color/border-focus` | `#e1e5ac` | `#121212` | `var(--eg-action)` |
+| `color/border-danger` | `#5e343d` | `#eac4c9` | `var(--eg-danger-border)` |
 
 ### 2.4 Cores Semânticas — Ícones, Gráficos e Efeitos
 | Token Semântico | Alias (`Dark`) | Alias (`Light`) | Escopo | CSS Variable (`WEB`) |

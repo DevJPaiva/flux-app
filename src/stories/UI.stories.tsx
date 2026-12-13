@@ -51,13 +51,52 @@ export const IconsGallery: StoryObj = {
 }
 
 export const BrandMark: StoryObj = {
-  name: 'Brand',
-  render: () => (
-    <div className="panel" style={{ maxWidth: 420, margin: '0 auto', display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
-      <div style={{ display: 'flex' }}><Brand showMark /></div>
-      <div style={{ display: 'flex' }}><Brand showMark={false} /></div>
-    </div>
-  ),
+  name: 'Brand (Variações do Logo)',
+  render: () => {
+    const variations = [
+      { tone: 'black' as const, label: 'Preto', bg: '#FBFBF8', border: '#D0DAE2' },
+      { tone: 'white' as const, label: 'Branco', bg: '#121212', border: '#2C3138' },
+      { tone: 'mist' as const, label: 'Cinza-azulado', bg: '#121212', border: '#2C3138' },
+      { tone: 'blue' as const, label: 'Azul', bg: '#121212', border: '#2C3138' },
+      { tone: 'pear' as const, label: 'Amarelo-claro', bg: '#121212', border: '#2C3138' },
+    ]
+    return (
+      <div className="panel" style={{ maxWidth: 760, margin: '0 auto', display: 'grid', gap: 24 }}>
+        <div className="section-heading" style={{ marginBottom: 0 }}>
+          <div>
+            <span className="eyebrow">IDENTIDADE · LOGOS FLUX</span>
+            <h2>Variações do logo Flux</h2>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gap: 10 }}>
+          <small className="eyebrow">LOGO COM TÍTULO</small>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
+            {variations.map(({ tone, label, bg, border }) => (
+              <div key={`lockup-${tone}`} style={{ display: 'grid', gap: 6, justifyItems: 'center' }}>
+                <div style={{ display: 'grid', placeItems: 'center', width: '100%', height: 64, borderRadius: 14, background: bg, border: `1px solid ${border}` }}>
+                  <Brand variant="lockup" tone={tone} height={24} />
+                </div>
+                <small style={{ color: 'var(--eg-secondary)', fontSize: 11 }}>{label}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: 'grid', gap: 10 }}>
+          <small className="eyebrow">SÓ O SÍMBOLO</small>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
+            {variations.map(({ tone, label, bg, border }) => (
+              <div key={`symbol-${tone}`} style={{ display: 'grid', gap: 6, justifyItems: 'center' }}>
+                <div style={{ display: 'grid', placeItems: 'center', width: '100%', height: 64, borderRadius: 14, background: bg, border: `1px solid ${border}` }}>
+                  <Brand variant="symbol" tone={tone} height={24} />
+                </div>
+                <small style={{ color: 'var(--eg-secondary)', fontSize: 11 }}>{label}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  },
 }
 
 export const Header: StoryObj = {

@@ -1,10 +1,10 @@
-import { Icon, PageHeader } from './ui'
+import { Brand, Icon, PageHeader } from './ui'
 
 export default function Premium({ onBack }: { onBack: () => void }) {
   return <div className="view-page premium-page">
     <PageHeader title="Flux Plus" onBack={onBack} />
     <section className="premium-hero" aria-labelledby="premium-title">
-      <div className="premium-hero-top"><span className="premium-wordmark">flux <span>PLUS</span></span><span className="premium-spark"><Icon name="spark" size={26} /></span></div>
+      <div className="premium-hero-top"><span className="premium-wordmark"><Brand height={26} /> <span>PLUS</span></span><span className="premium-spark"><Icon name="spark" size={26} /></span></div>
       <div className="premium-content">
         <div className="premium-copy">
           <span className="eyebrow">UM NOVO PASSO PARA O SEU DINHEIRO</span>

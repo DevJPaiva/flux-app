@@ -63,14 +63,14 @@ function Auth({
     )
   }
   return <div className="auth-page">
-    <header className="auth-header"><Brand showMark={false} /></header>
+    <header className="auth-header"><Brand height={28} /></header>
     <div className="auth-layout">
       <section className="auth-story">
         <span className="eyebrow">SEU DINHEIRO. SUAS CONQUISTAS.</span>
         <h1>Mais clareza.<br /><span>Mais possibilidades.</span></h1>
         <p>Entenda o fluxo do seu dinheiro. Um lugar para cuidar do hoje e planejar tudo que vem depois.</p>
         <div className="auth-visual" aria-hidden="true">
-          <article className="auth-mini-card"><div><span>Flux</span><Icon name="card" /></div><small>Seu saldo</small><strong>R$ 14.500</strong><span>O próximo passo é seu.</span></article>
+          <article className="auth-mini-card"><div><Brand height={22} tone="black" /><Icon name="card" /></div><small>Seu saldo</small><strong>R$ 14.500</strong><span>O próximo passo é seu.</span></article>
           <div className="auth-mini-goal"><span className="row-icon"><Icon name="target" /></span><div><strong>Viagem ao Japão</strong><small>68% mais perto de acontecer</small><Progress value={68} tone="dark" /></div></div>
         </div>
       </section>
@@ -104,10 +104,10 @@ function Home({ data, hidden, setHidden, balance, open, navigate }: {
   return <>
     <header className="home-header">
       <button className="avatar" onClick={() => open({ type: 'account' })} aria-label="Abrir conta"><img src="/profile-photo.png" alt="" /></button>
-      <div><span>Olá,</span><strong>{data.profile.name.split(' ')[0]}</strong></div><Brand showMark={false} />
+      <div><span>Olá,</span><strong>{data.profile.name.split(' ')[0]}</strong></div><Brand height={22} />
     </header>
     <section className="balance-card">
-      <div className="balance-top"><span className="card-brand">flux</span><span className="mono">SEU DINHEIRO, EM FLUXO</span></div>
+      <div className="balance-top"><span className="card-brand"><Brand height={22} tone="black" /></span><span className="mono">SEU DINHEIRO, EM FLUXO</span></div>
       <div className="balance-copy"><span>Seu saldo disponível</span><div><strong aria-label={hidden ? 'Saldo oculto' : undefined}>{hidden ? <>R$ <span style={{ letterSpacing: '.12em' }}>******</span></> : money(balance)}</strong><button onClick={() => setHidden(!hidden)} aria-label={hidden ? 'Mostrar saldo' : 'Ocultar saldo'}><Icon name={hidden ? 'eye' : 'eyeOff'} /></button><button onClick={() => open({ type: 'balance' })} aria-label="Ajustar saldo inicial" title="Ajustar saldo inicial"><Icon name="edit" size={18} /></button></div></div>
       <span className="balance-foot">Registros manuais · atualizado agora</span>
     </section>
@@ -157,7 +157,7 @@ function Wallet({ data, onBack, open }: { data: FinanceData; onBack: () => void;
           {ordered.slice(0, 3).map((card, index, visible) => <article key={card.id} className={`wallet-card standardized-card ${card.tone}`} aria-hidden={index !== 0} style={{ '--index': index, '--stack-offset': visible.length - index - 1, zIndex: visible.length - index } as CSSProperties}>
             <div className="wallet-heading"><span>{card.name}</span><strong>•• {card.end}</strong></div>
             <svg className="card-chip" viewBox="0 0 42 32" width="38" height="29" aria-label="Chip" role="img"><rect x="1" y="1" width="40" height="30" rx="7" fill="#dbd2b2" stroke="#94886c" /><path d="M15 1v9l-5 6 5 6v9M27 1v9l5 6-5 6v9M1 10h14M1 22h14M27 10h14M27 22h14M15 10h12v12H15" fill="none" stroke="#94886c" strokeWidth=".8" /></svg>
-            <span className="wallet-brand">flux</span><span className="wallet-label">Fatura atual</span><h2>{money(card.bill)}</h2>
+            <span className="wallet-brand"><Brand height={20} tone="black" /></span><span className="wallet-label">Fatura atual</span><h2>{money(card.bill)}</h2>
             <div className="wallet-bottom"><span><strong>{data.profile.name.toUpperCase()}</strong><small>Vence em {card.due} dias</small></span><span className="card-network" role="img" aria-label="Bandeira Mastercard ilustrativa"><i /><i /></span></div>
           </article>)}
         </div>
@@ -302,7 +302,7 @@ export default function App() {
     const applyTheme = () => {
       const resolved = data.theme === 'system' ? (systemTheme?.matches ? 'dark' : 'light') : data.theme
       document.documentElement.dataset.theme = resolved
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#F8F7F8' : '#1A1A1A')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#FBFBF8' : '#121212')
     }
     applyTheme()
     systemTheme?.addEventListener('change', applyTheme)
@@ -407,7 +407,7 @@ export default function App() {
           {view === 'invoice' && <Invoice cards={data.cards} categories={data.categories} batches={data.invoiceBatches} transactions={data.transactions} onBack={back} onConfirm={importItems} onDeleteBatch={(batch, activeCount) => setSheet({ type: 'deleteBatch', batch, activeCount })} />}
           {view === 'assistant' && <Assistant data={data} onBack={back} />}
         </Suspense>
-        <footer className="app-footer"><span>flux</span>Entenda seu dinheiro. Cuide do seu fluxo.</footer>
+        <footer className="app-footer"><Brand height={18} />Entenda seu dinheiro. Cuide do seu fluxo.</footer>
       </div>
       {!sheet && <BottomNavigation view={view} profileName={data.profile.name} onOpenAccount={() => setSheet({ type: 'account' })} onAdd={() => setSheet({ type: 'expense' })} onNavigate={(next) => {
         if (next === view) return
