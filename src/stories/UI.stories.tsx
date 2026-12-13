@@ -7,6 +7,7 @@ const ALL_ICONS: IconName[] = [
   'plus', 'card', 'target', 'file', 'eye', 'eyeOff', 'home', 'arrow',
   'close', 'market', 'repeat', 'car', 'wallet', 'spark', 'trash', 'edit',
   'chevron', 'send', 'camera', 'upload', 'calendar', 'check', 'moon', 'sun', 'monitor',
+  'bell', 'tune',
 ]
 
 const meta: Meta<typeof Progress> = {
@@ -23,8 +24,8 @@ export const IconsGallery: StoryObj = {
     <div className="panel" style={{ maxWidth: 820, margin: '0 auto' }}>
       <div className="section-heading">
         <div>
-          <span className="eyebrow">ICONOGRAFIA · STROKE 1.8PX</span>
-          <h2>25 ícones do Flux</h2>
+          <span className="eyebrow">ICONOGRAFIA · LUCIDE STROKE 1.75PX</span>
+          <h2>27 ícones do Flux</h2>
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: 12 }}>
