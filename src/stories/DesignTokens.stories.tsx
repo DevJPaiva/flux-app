@@ -1,5 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+const brandPaletteSwatches = [
+  { name: 'Canvas', hex: '#FBFBF8', cssVar: '--flux-canvas', onColor: '#121212' },
+  { name: 'Mist', hex: '#DBE3E9', cssVar: '--flux-mist', onColor: '#121212' },
+  { name: 'Cornflower', hex: '#6AA6DA', cssVar: '--flux-cornflower', onColor: '#121212' },
+  { name: 'Pear', hex: '#E1E5AC', cssVar: '--flux-pear', onColor: '#121212' },
+  { name: 'Black', hex: '#121212', cssVar: '--flux-black', onColor: '#FBFBF8' },
+]
+
+const gradientSwatches = [
+  { token: 'gradient/brand-hero', label: 'Hero / Saldo (128deg)', cssVar: '--eg-gradient-brand', textColor: '#121212' },
+  { token: 'gradient/wallet-card', label: 'Cartão Destaque (128deg)', cssVar: '--eg-gradient-card', textColor: '#121212' },
+  { token: 'gradient/spend-hero', label: 'Orçamento / Total (128deg)', cssVar: '--eg-gradient-spend', textColor: '#121212' },
+  { token: 'gradient/assistant', label: 'Assistente / Insight (128deg)', cssVar: '--eg-gradient-assistant', textColor: '#121212' },
+  { token: 'gradient/surface-soft', label: 'Superfície Suave (Theme)', cssVar: '--eg-gradient-soft', textColor: 'var(--eg-text)' },
+]
+
 const semanticColorSwatches = [
   { token: 'color/bg-canvas', cssVar: '--eg-bg' },
   { token: 'color/bg-surface', cssVar: '--eg-surface' },
@@ -17,6 +33,10 @@ const semanticColorSwatches = [
   { token: 'color/text-accent', cssVar: '--eg-accent' },
   { token: 'color/border-default', cssVar: '--eg-border' },
   { token: 'color/border-tint', cssVar: '--eg-tint-border' },
+  { token: 'color/text-success', cssVar: '--eg-success' },
+  { token: 'color/bg-success', cssVar: '--eg-success-bg' },
+  { token: 'color/text-warning', cssVar: '--eg-warning' },
+  { token: 'color/bg-warning', cssVar: '--eg-warning-bg' },
   { token: 'color/text-danger', cssVar: '--eg-danger' },
   { token: 'color/bg-danger', cssVar: '--eg-danger-bg' },
 ]
@@ -47,6 +67,90 @@ function TokensOverview() {
           Alterne o tema na barra superior (Dark / Light) para inspecionar a resolução dos aliases semânticos.
         </p>
       </header>
+
+      <section className="panel">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">PRIMITIVES · BRAND PALETTE</span>
+            <h2>Nova Paleta Flux (5 Cores Base)</h2>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 }}>
+          {brandPaletteSwatches.map(({ name, hex, cssVar, onColor }) => (
+            <div
+              key={name}
+              style={{
+                border: '1px solid var(--eg-border)',
+                borderRadius: 16,
+                overflow: 'hidden',
+                background: 'var(--eg-elevated)',
+              }}
+            >
+              <div
+                style={{
+                  height: 76,
+                  background: `var(${cssVar})`,
+                  color: onColor,
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  padding: 10,
+                  fontWeight: 600,
+                  fontSize: 12,
+                  borderBottom: '1px solid var(--eg-border)',
+                }}
+              >
+                {hex}
+              </div>
+              <div style={{ padding: 10, display: 'grid', gap: 2 }}>
+                <strong style={{ fontSize: 13, fontWeight: 600 }}>{name}</strong>
+                <small style={{ color: 'var(--eg-muted)', fontSize: 11 }}>{`var(${cssVar})`}</small>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">SEMANTICS · GRADIENTS</span>
+            <h2>Gradientes Flux</h2>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
+          {gradientSwatches.map(({ token, label, cssVar, textColor }) => (
+            <div
+              key={token}
+              style={{
+                border: '1px solid var(--eg-border)',
+                borderRadius: 18,
+                overflow: 'hidden',
+                background: 'var(--eg-elevated)',
+              }}
+            >
+              <div
+                style={{
+                  height: 84,
+                  background: `var(${cssVar})`,
+                  color: textColor,
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  padding: 12,
+                  fontFamily: 'var(--eg-font-heading)',
+                  fontWeight: 600,
+                  fontSize: 14,
+                }}
+              >
+                {label}
+              </div>
+              <div style={{ padding: 10, display: 'grid', gap: 2 }}>
+                <strong style={{ fontSize: 12, fontWeight: 600 }}>{token}</strong>
+                <small style={{ color: 'var(--eg-muted)', fontSize: 11 }}>{`var(${cssVar})`}</small>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="panel">
         <div className="section-heading">

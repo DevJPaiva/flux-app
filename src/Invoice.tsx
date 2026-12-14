@@ -85,7 +85,7 @@ export default function Invoice({
   const reset = () => { confirmed.current = false; setStage('pick'); setSelectedFile(null); setFileName(''); setError(''); setDrafts([]) }
   return <div className="view-page">
     <PageHeader title="Importar fatura" onBack={onBack} />
-    <div className="page-intro"><span className="eyebrow">MENOS TRABALHO, MAIS CLAREZA</span><h2>Da fatura para o controle.</h2><p>Revise cada compra antes de adicionar ao seu dinheiro.</p></div>
+    <div className="page-intro"><h2>Da fatura para o controle.</h2><p>Revise cada compra antes de adicionar ao seu dinheiro.</p></div>
     <div className="invoice-layout">
       <section className="invoice-upload">
         <div className={`reading-card ${stage}`} aria-live="polite">

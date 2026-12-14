@@ -44,7 +44,7 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
     <div className="onboarding-page" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
       <div className="onboarding-aura" aria-hidden="true" />
       <header className="onboarding-header">
-        <Brand showMark={false} />
+        <Brand height={26} />
         <button type="button" className="text-button" onClick={onComplete}>
           Pular
         </button>
@@ -92,7 +92,7 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
             onClick={() => (isLast ? onComplete() : setStep((s) => s + 1))}
           >
             {isLast ? 'Começar agora' : 'Próximo'}
-            <Icon name="arrow" size={18} />
+            {!isLast && <Icon name="arrow" size={18} />}
           </button>
         </div>
       </footer>

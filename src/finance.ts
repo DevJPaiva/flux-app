@@ -1,10 +1,12 @@
 export type View = 'home' | 'transactions' | 'cards' | 'goals' | 'invoice' | 'assistant' | 'settings' | 'premium' | 'support' | 'notifications'
-export type IconName = 'plus' | 'card' | 'target' | 'file' | 'eye' | 'eyeOff' | 'home' | 'arrow' | 'close' | 'market' | 'repeat' | 'car' | 'wallet' | 'spark' | 'trash' | 'edit' | 'chevron' | 'send' | 'camera' | 'upload' | 'calendar' | 'check' | 'moon' | 'sun' | 'monitor' | 'bell' | 'tune'
+export type IconName = 'plus' | 'card' | 'target' | 'file' | 'eye' | 'eyeOff' | 'home' | 'arrow' | 'close' | 'market' | 'repeat' | 'car' | 'wallet' | 'spark' | 'trash' | 'edit' | 'chevron' | 'send' | 'camera' | 'upload' | 'calendar' | 'check' | 'moon' | 'sun' | 'monitor' | 'bell' | 'tune' | 'settings' | 'pix'
 export type TransactionType = 'expense' | 'income'
 export type PaymentMethod = 'credit' | 'debit' | 'pix' | 'cash'
 export type CardType = 'credit' | 'debit'
+export type CardTone = 'gradient' | 'lilac' | 'white' | 'yellow' | 'purple' | 'orange' | 'red' | 'blue' | 'green' | 'carbon' | 'custom'
+export type CardBrand = 'none' | 'mastercard' | 'visa' | 'elo' | 'amex'
 export type Transaction = { id: string; type?: TransactionType; paymentMethod?: PaymentMethod; name: string; category: string; cardId: string; date: string; amount: number; batch?: string }
-export type Card = { id: string; type?: CardType; name: string; end: string; bill: number; limit: number; due: number; tone: 'white' | 'lilac' | 'gradient' }
+export type Card = { id: string; type?: CardType; name: string; end: string; bill: number; limit: number; due: number; tone: CardTone; customColor?: string; bank?: string; brand?: CardBrand }
 export type Goal = { id: string; name: string; saved: number; target: number; date: string }
 export type InvoiceBatch = { id: string; fileName: string; cardId: string; createdAt: string; itemsCount: number; total: number }
 export type Theme = 'dark' | 'light' | 'system'
@@ -55,8 +57,33 @@ export const today = () => {
 export const prettyDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('pt-BR')
 export const categoryIcon = (category: string): IconName => ({ Alimentação: 'market', Assinaturas: 'repeat', Transporte: 'car', Moradia: 'home', Lazer: 'spark' }[category] as IconName || 'wallet')
 export const pct = (value: number, target: number) => target > 0 ? Math.round(value / target * 100) : 0
-export const monthTransactions = (transactions: Transaction[]) => transactions.filter((t) => t.date.slice(0, 7) === today().slice(0, 7))
-export const monthExpenses = (transactions: Transaction[]) => monthTransactions(transactions).filter((t) => !isIncome(t))
+export const monthTransactions = (transactions: Transaction[], referenceDate = today()) => transactions.filter((t) => t.date.slice(0, 7) === referenceDate.slice(0, 7))
+export const monthExpenses = (transactions: Transaction[], referenceDate = today()) => monthTransactions(transactions, referenceDate).filter((t) => !isIncome(t))
+export const previousMonthKey = (referenceDate = today()) => {
+  const [year, month] = referenceDate.slice(0, 7).split('-').map(Number)
+  if (month === 1) return `${year - 1}-12`
+  return `${year}-${String(month - 1).padStart(2, '0')}`
+}
+export const previousMonthExpenses = (transactions: Transaction[], referenceDate = today()) => {
+  const prevKey = previousMonthKey(referenceDate)
+  return transactions.filter((t) => !isIncome(t) && t.date.slice(0, 7) === prevKey)
+}
+export type MonthComparison =
+  | { kind: 'delta'; percent: number }
+  | { kind: 'budget'; percent: number }
+  | { kind: 'none' }
+
+export const monthComparison = (transactions: Transaction[], budget: number, referenceDate = today()): MonthComparison => {
+  const currentTotal = cents(monthExpenses(transactions, referenceDate).reduce((sum, item) => sum + item.amount, 0))
+  const previousTotal = cents(previousMonthExpenses(transactions, referenceDate).reduce((sum, item) => sum + item.amount, 0))
+  if (previousTotal > 0) {
+    return { kind: 'delta', percent: Math.round(((currentTotal - previousTotal) / previousTotal) * 100) }
+  }
+  if (currentTotal > 0 && budget > 0) {
+    return { kind: 'budget', percent: pct(currentTotal, budget) }
+  }
+  return { kind: 'none' }
+}
 export const categoryTotals = (transactions: Transaction[], categories: string[] = CATEGORY_NAMES) => categories.map((name, i) => ({
   name, value: cents(monthExpenses(transactions).filter((t) => t.category === name).reduce((sum, t) => sum + t.amount, 0)), tone: COLORS[i % COLORS.length],
 }))
@@ -140,7 +167,7 @@ export function readData(): FinanceData {
 
 export function upsertExpense(data: FinanceData, transaction: Transaction): FinanceData {
   const normalized: Transaction = isIncome(transaction)
-    ? { ...transaction, cardId: '', paymentMethod: undefined }
+    ? { ...transaction, cardId: '', paymentMethod: transaction.paymentMethod === 'pix' || transaction.paymentMethod === 'cash' ? transaction.paymentMethod : undefined }
     : { ...transaction, paymentMethod: resolvePaymentMethod(transaction, data.cards) }
   const old = data.transactions.find((t) => t.id === normalized.id)
   return {

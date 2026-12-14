@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  STORAGE_KEY, addCategory, calculateBalance, categoryTotals, cents, importInvoiceBatch, initialData, numberValue, readData,
+  STORAGE_KEY, addCategory, calculateBalance, categoryTotals, cents, importInvoiceBatch, initialData, monthComparison, numberValue, previousMonthKey, readData,
   removeCard, removeCategory, removeExpense, removeGoal, removeInvoiceBatch, sampleInvoice, today, updateCategory, upsertExpense, upsertGoal,
 } from '../src/finance.ts'
 
@@ -142,4 +142,32 @@ test('CRUD de receitas, saldo, cartões, metas e categorias customizadas mantém
   assert.equal(withoutBatch.transactions.length, seed.transactions.length)
   assert.equal(withoutBatch.cards[0].bill, seed.cards[0].bill)
   assert.equal(calculateBalance(withoutBatch), 14500)
+})
+
+test('comparativo mensal usa mês anterior real, cai para % do orçamento e oculta conta zerada', () => {
+  assert.equal(previousMonthKey('2026-01-15'), '2025-12')
+  assert.equal(previousMonthKey('2026-12-14'), '2026-11')
+
+  // Conta zerada sem histórico → oculta badge
+  assert.deepEqual(monthComparison([], 3200, '2026-12-14'), { kind: 'none' })
+
+  // Primeiro mês de uso (sem mês anterior) → fallback para % do orçamento
+  const firstMonth = [
+    { id: '1', name: 'Mercado', category: 'Alimentação', cardId: '', date: '2026-12-10', amount: 800 },
+    { id: '2', type: 'income', name: 'Salário', category: 'Salário', cardId: '', date: '2026-11-05', amount: 5000 },
+  ]
+  assert.deepEqual(monthComparison(firstMonth, 3200, '2026-12-14'), { kind: 'budget', percent: 25 })
+
+  // Com gastos no mês anterior → delta real (redução e aumento)
+  const withPrevDecrease = [
+    { id: '1', name: 'Mercado', category: 'Alimentação', cardId: '', date: '2026-12-10', amount: 880 },
+    { id: '2', name: 'Mercado', category: 'Alimentação', cardId: '', date: '2026-11-10', amount: 1000 },
+  ]
+  assert.deepEqual(monthComparison(withPrevDecrease, 3200, '2026-12-14'), { kind: 'delta', percent: -12 })
+
+  const withPrevIncrease = [
+    { id: '1', name: 'Aluguel', category: 'Moradia', cardId: '', date: '2026-01-05', amount: 1200 },
+    { id: '2', name: 'Aluguel', category: 'Moradia', cardId: '', date: '2025-12-05', amount: 1000 },
+  ]
+  assert.deepEqual(monthComparison(withPrevIncrease, 3200, '2026-01-15'), { kind: 'delta', percent: 20 })
 })

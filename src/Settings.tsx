@@ -114,7 +114,6 @@ export default function Settings({
   return <div className="view-page settings-page">
     <PageHeader title="Configurações" onBack={onBack} />
     <div className="page-intro">
-      <span className="eyebrow">DO SEU JEITO</span>
       <h2>Seu espaço.<br />Suas preferências.</h2>
       <p>Cuide dos seus dados e escolha como quer ver seu dinheiro.</p>
     </div>
@@ -190,7 +189,7 @@ export default function Settings({
           </div>
         </section>
         <section className="panel" aria-labelledby="settings-app-title">
-          <div className="section-heading"><div><span className="eyebrow">APLICATIVO</span><h2 id="settings-app-title">Mais privacidade.</h2></div><span className="row-icon settings-feature-icon"><Icon name="eyeOff" /></span></div>
+          <div className="section-heading"><div><h2 id="settings-app-title">Mais privacidade.</h2></div><span className="row-icon settings-feature-icon"><Icon name="eyeOff" /></span></div>
           <button className="settings-switch" role="switch" aria-checked={hideOnOpen} aria-labelledby="settings-balance-title" aria-describedby="settings-balance-description" onClick={onToggleBalance}>
             <span><strong id="settings-balance-title">Ocultar saldo ao entrar</strong><small id="settings-balance-description">Comece com os valores protegidos. Toque no olho da Home quando quiser mostrar.</small></span>
             <i className={`toggle ${hideOnOpen ? 'on' : ''}`} aria-hidden="true" />
@@ -203,8 +202,8 @@ export default function Settings({
           </div>
         </section>
         <section className="panel settings-session" aria-labelledby="settings-session-title">
-          <span className="eyebrow">SESSÃO</span><h2 id="settings-session-title">Até o próximo passo.</h2><p>Você pode sair da sua conta quando quiser, sem apagar seus registros.</p>
-          <button className="settings-logout" onClick={onLogout}>Sair da conta<Icon name="arrow" size={18} /></button>
+          <h2 id="settings-session-title">Até o próximo passo.</h2><p>Você pode sair da sua conta quando quiser, sem apagar seus registros.</p>
+          <button className="settings-logout" onClick={onLogout}>Sair da conta</button>
           {onDeleteAccount && <button className="text-button settings-delete-account" type="button" onClick={onDeleteAccount}><Icon name="trash" size={15} />Excluir conta e apagar dados</button>}
         </section>
       </div>
