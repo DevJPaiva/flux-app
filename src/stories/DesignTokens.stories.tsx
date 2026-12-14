@@ -33,6 +33,10 @@ const semanticColorSwatches = [
   { token: 'color/text-accent', cssVar: '--eg-accent' },
   { token: 'color/border-default', cssVar: '--eg-border' },
   { token: 'color/border-tint', cssVar: '--eg-tint-border' },
+  { token: 'color/text-success', cssVar: '--eg-success' },
+  { token: 'color/bg-success', cssVar: '--eg-success-bg' },
+  { token: 'color/text-warning', cssVar: '--eg-warning' },
+  { token: 'color/bg-warning', cssVar: '--eg-warning-bg' },
   { token: 'color/text-danger', cssVar: '--eg-danger' },
   { token: 'color/bg-danger', cssVar: '--eg-danger-bg' },
 ]

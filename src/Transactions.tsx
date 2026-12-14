@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { INCOME_CATEGORIES, categoryIcon, cents, isDebitCard, isIncome, money, paymentLabel, prettyDate, type FinanceData, type Transaction } from './finance'
 import { defaultFilters, filterTransactions, type TransactionFilters } from './transaction-analysis'
-import { Empty, Icon, PageHeader } from './ui'
+import { Empty, Icon, PageHeader, TransactionIcon } from './ui'
 
 export default function Transactions({ data, onBack, onSelect, onAdd }: {
   data: FinanceData
@@ -27,7 +27,7 @@ export default function Transactions({ data, onBack, onSelect, onAdd }: {
   const row = (item: Transaction) => {
     const income = isIncome(item)
     return <button className="transaction-row analysis-transaction-row" key={item.id} onClick={() => onSelect(item)}>
-      <span className={`row-icon${income ? ' income' : ''}`}><Icon name={income ? 'wallet' : categoryIcon(item.category)} /></span>
+      <TransactionIcon name={item.name} category={item.category} income={income} paymentMethod={item.paymentMethod} />
       <span className="transaction-copy"><strong>{item.name}</strong><small>{item.category} · {paymentLabel(item, data.cards)}{!sortedByDate && ` · ${prettyDate(item.date)}`}</small></span>
       <strong className={`transaction-value${income ? ' income' : ''}`}>{income ? '+' : '−'} {money(item.amount)}</strong><Icon name="chevron" size={16} />
     </button>
@@ -35,7 +35,7 @@ export default function Transactions({ data, onBack, onSelect, onAdd }: {
 
   return <div className="view-page transactions-page">
     <PageHeader title="Transações" onBack={onBack} />
-    <div className="page-intro"><span className="eyebrow">CADA COMPRA CONTA</span><h2 style={{ textAlign: 'left' }}>Seu dinheiro,<br />em detalhe.</h2><p>Encontre uma compra, compare categorias e entenda seus gastos com calma.</p></div>
+    <div className="page-intro"><h2 style={{ textAlign: 'left' }}>Seu dinheiro,<br />em detalhe.</h2><p>Encontre uma compra, compare categorias e entenda seus gastos com calma.</p></div>
     <section className="analysis-filters" aria-labelledby="transaction-filters-title" style={{ width: '100%', padding: 0, background: 'none', border: 'none', borderColor: 'transparent' }}>
       <style>{`
         .analysis-filters .compact-search-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px; align-items: center; gap: 10px; }
@@ -73,7 +73,7 @@ export default function Transactions({ data, onBack, onSelect, onAdd }: {
         </div>
         {invalidDates && <p className="form-error" role="alert">A data inicial precisa ser anterior ou igual à data final.</p>}
         <div className="filter-dialog-actions">
-          <button className="primary-button" type="button" disabled={Boolean(invalidDates)} onClick={(event) => event.currentTarget.closest('dialog')?.close()}>Ver {filtered.length} {filtered.length === 1 ? 'transação' : 'transações'}<Icon name="arrow" size={17} /></button>
+          <button className="primary-button" type="button" disabled={Boolean(invalidDates)} onClick={(event) => event.currentTarget.closest('dialog')?.close()}>Ver {filtered.length} {filtered.length === 1 ? 'transação' : 'transações'}</button>
           <button className="text-button" type="button" onClick={() => update({ period: 'all', category: '', cardId: 'all', start: '', end: '' })}>Limpar filtros</button>
         </div>
       </dialog>

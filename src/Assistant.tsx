@@ -1,8 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { categoryTotals, cents, money, monthTransactions, type FinanceData } from './finance'
+import { FREE_MONTHLY_SCANS } from './lib/receiptScanner'
 import { Icon, PageHeader } from './ui'
 
-export default function Assistant({ data, onBack }: { data: FinanceData; onBack: () => void }) {
+export default function Assistant({
+  data,
+  remainingFreeScans = FREE_MONTHLY_SCANS,
+  onOpenPlus,
+  onBack,
+}: {
+  data: FinanceData
+  remainingFreeScans?: number
+  onOpenPlus?: () => void
+  onBack: () => void
+}) {
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<{ role: 'user' | 'bot'; text: string }[]>([])
   const [waiting, setWaiting] = useState(false)
@@ -50,9 +61,17 @@ export default function Assistant({ data, onBack }: { data: FinanceData; onBack:
   }
   const submit = (e: FormEvent) => { e.preventDefault(); send(input) }
   return <div className="view-page assistant-page">
-    <PageHeader title="Assistente" onBack={onBack} action={<span className="icon-button static lilac"><Icon name="spark" /></span>} />
+    <PageHeader title="Assistente" onBack={onBack} action={onOpenPlus ? <button type="button" className="assistant-plus-pill" onClick={onOpenPlus}><Icon name="spark" size={14} />Flux Plus</button> : <span className="icon-button static lilac"><Icon name="spark" /></span>} />
+    {onOpenPlus && (
+      <button type="button" className="assistant-plan-bar" onClick={onOpenPlus}>
+        <span>
+          <strong>Plano Grátis</strong> · {remainingFreeScans}/{FREE_MONTHLY_SCANS} escaneamentos grátis no mês
+        </span>
+        <span className="assistant-plan-cta">Conhecer o Plus<Icon name="chevron" size={15} /></span>
+      </button>
+    )}
     <div className="chat-shell">
-      <div className="chat-intro"><span className="eyebrow">ASSISTENTE FLUX</span><h2>Pergunte sobre<br />seu dinheiro.</h2><p>Seus registros, explicados de um jeito simples.</p><div className="suggestions">{['Quanto gastei este mês?', 'Como está a viagem?', 'Quanto pago em assinaturas?'].map((question) => <button key={question} onClick={() => send(question)} disabled={waiting}>{question}<Icon name="arrow" size={15} /></button>)}</div></div>
+      <div className="chat-intro"><h2>Pergunte sobre<br />seu dinheiro.</h2><p>Seus registros, explicados de um jeito simples.</p><div className="suggestions">{['Quanto gastei este mês?', 'Como está a viagem?', 'Quanto pago em assinaturas?'].map((question) => <button key={question} onClick={() => send(question)} disabled={waiting}>{question}<Icon name="arrow" size={15} /></button>)}</div></div>
       <div className="conversation">
         <div className="messages" role="log" aria-live="polite">
           {!messages.length && <div className="insight-message"><span>UM BOM COMEÇO</span><strong>{money(Math.max(0, cents(data.budget - monthTransactions(data.transactions).reduce((sum, t) => sum + t.amount, 0))))}</strong><p>disponíveis no orçamento do mês. Sobre o que vamos conversar?</p></div>}

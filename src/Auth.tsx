@@ -212,7 +212,6 @@ export default function Auth({
       <header className="auth-header"><Brand height={28} /></header>
       <div className="auth-layout">
         <section className="auth-story">
-          <span className="eyebrow">SEU DINHEIRO. SUAS CONQUISTAS.</span>
           <h1>Mais clareza.<br /><span>Mais possibilidades.</span></h1>
           <p>Entenda o fluxo do seu dinheiro. Um lugar para cuidar do hoje e planejar tudo que vem depois.</p>
           <div className="auth-visual" aria-hidden="true">
@@ -234,7 +233,6 @@ export default function Auth({
         </section>
 
         <section className="auth-form-panel" key={mode}>
-          {signup && <span className="eyebrow">COMECE DO SEU JEITO</span>}
           {signupSuccess && <span className="eyebrow">CADASTRO CONCLUÍDO</span>}
           {forgot && <span className="eyebrow">RECUPERAÇÃO DE CONTA</span>}
           {reset && <span className="eyebrow">NOVA SENHA</span>}
@@ -417,7 +415,6 @@ export default function Auth({
                       : reset
                         ? 'Salvar nova senha'
                         : 'Entrar'}
-                <Icon name="arrow" />
               </button>
             </form>
           )}

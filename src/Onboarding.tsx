@@ -92,7 +92,7 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
             onClick={() => (isLast ? onComplete() : setStep((s) => s + 1))}
           >
             {isLast ? 'Começar agora' : 'Próximo'}
-            <Icon name="arrow" size={18} />
+            {!isLast && <Icon name="arrow" size={18} />}
           </button>
         </div>
       </footer>

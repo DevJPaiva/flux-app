@@ -36,9 +36,9 @@ const FAQ_ITEMS: { id: string; category: Exclude<FaqCategory, 'Todas'>; question
   },
   {
     id: 'faq-4',
-    category: 'Cartões',
-    question: 'Posso importar lançamentos de uma fatura?',
-    answer: 'Sim! Acesse o atalho Fatura na Home para enviar o arquivo da sua fatura e revisar os lançamentos antes de confirmar a importação.',
+    category: 'Gastos e Saldo',
+    question: 'Posso lançar gastos escaneando um comprovante?',
+    answer: 'Sim! Toque no botão + e escolha "Escanear comprovante" para enviar foto da notinha, print de Pix ou PDF. Você tem 3 escaneamentos grátis por mês e revisa tudo antes de salvar.',
   },
   {
     id: 'faq-5',
@@ -88,7 +88,6 @@ async function sendSupportMessage(payload: Omit<SupportTicket, 'id' | 'createdAt
 }
 
 export default function Support({ profile, onBack }: { profile: Profile; onBack: () => void }) {
-  const [tab, setTab] = useState<'contact' | 'faq'>('contact')
   const [subject, setSubject] = useState(SUBJECT_OPTIONS[0])
   const [name, setName] = useState(profile.name)
   const [email, setEmail] = useState(profile.email)
@@ -150,164 +149,14 @@ export default function Support({ profile, onBack }: { profile: Profile; onBack:
     <div className="view-page support-page">
       <PageHeader title="Ajuda e suporte" onBack={onBack} />
       <div className="page-intro">
-        <span className="eyebrow">ATENDIMENTO FLUX</span>
         <h2>Como podemos<br />ajudar você hoje?</h2>
-        <p>Envie uma mensagem para nossa equipe ou consulte as dúvidas frequentes.</p>
+        <p>Consulte as dúvidas frequentes ou envie uma mensagem para nossa equipe.</p>
       </div>
 
-      <div className="support-tabs" role="tablist" aria-label="Seções de suporte">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'contact'}
-          className={tab === 'contact' ? 'active' : undefined}
-          onClick={() => setTab('contact')}
-        >
-          <Icon name="send" size={16} />
-          Fale Conosco
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'faq'}
-          className={tab === 'faq' ? 'active' : undefined}
-          onClick={() => setTab('faq')}
-        >
-          <Icon name="spark" size={16} />
-          Central de Ajuda (FAQ)
-        </button>
-      </div>
-
-      {tab === 'contact' ? (
-        <div className="support-grid">
-          <section className="panel support-contact-panel" aria-labelledby="support-contact-title">
-            <div className="support-panel-head">
-              <div>
-                <span className="eyebrow">SUPORTE POR E-MAIL</span>
-                <h2 id="support-contact-title">Fale Conosco</h2>
-              </div>
-              <span className="support-demo-pill" title="Provedor de e-mail ainda não conectado">
-                Envio simulado
-              </span>
-            </div>
-            <p className="helper-text">
-              Sua mensagem será direcionada para <strong>{SUPPORT_EMAIL}</strong>. Enquanto o provedor de e-mail não está conectado, o registro fica salvo localmente com número de protocolo.
-            </p>
-
-            {sentTicket ? (
-              <div className="auth-confirmation support-success" role="status">
-                <span className="auth-confirmation-icon"><Icon name="check" size={22} /></span>
-                <h3>Mensagem registrada!</h3>
-                <p>
-                  Protocolo <strong>#{sentTicket.id}</strong> criado para <strong>{sentTicket.subject}</strong>.
-                  Responderemos para <strong>{sentTicket.email}</strong>.
-                </p>
-                <div className="support-success-actions">
-                  <button type="button" className="primary-button" onClick={() => setSentTicket(null)}>
-                    Enviar outra mensagem<Icon name="arrow" />
-                  </button>
-                  <a className="secondary-button support-mailto" href={mailtoHref(sentTicket)}>
-                    Abrir no app de e-mail
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <form className="form support-form" onSubmit={handleSubmit} noValidate>
-                <label htmlFor="support-subject">
-                  <span>Assunto</span>
-                  <select
-                    id="support-subject"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                  >
-                    {SUBJECT_OPTIONS.map((option) => (
-                      <option key={option} value={option}>{option}</option>
-                    ))}
-                  </select>
-                </label>
-
-                <div className="support-row-2">
-                  <div>
-                    <label htmlFor="support-name">
-                      <span>Seu nome</span>
-                      <input
-                        id="support-name"
-                        value={name}
-                        onChange={(e) => { setName(e.target.value); setErrors((prev) => ({ ...prev, name: undefined })) }}
-                        className={errors.name ? 'input-invalid' : undefined}
-                        placeholder="Como podemos chamar você?"
-                        maxLength={70}
-                      />
-                    </label>
-                    {errors.name && <p className="field-error" role="alert">{errors.name}</p>}
-                  </div>
-                  <div>
-                    <label htmlFor="support-email">
-                      <span>E-mail para resposta</span>
-                      <input
-                        id="support-email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => { setEmail(e.target.value); setErrors((prev) => ({ ...prev, email: undefined })) }}
-                        className={errors.email ? 'input-invalid' : undefined}
-                        placeholder="seu@email.com"
-                        maxLength={254}
-                      />
-                    </label>
-                    {errors.email && <p className="field-error" role="alert">{errors.email}</p>}
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="support-message">
-                    <span>Mensagem</span>
-                    <textarea
-                      id="support-message"
-                      rows={5}
-                      value={message}
-                      onChange={(e) => { setMessage(e.target.value); setErrors((prev) => ({ ...prev, message: undefined })) }}
-                      className={errors.message ? 'input-invalid' : undefined}
-                      placeholder="Conte o que aconteceu ou como podemos ajudar…"
-                      maxLength={1000}
-                    />
-                  </label>
-                  <div className="support-message-meta">
-                    {errors.message ? <p className="field-error" role="alert">{errors.message}</p> : <span />}
-                    <small>{message.length}/1000</small>
-                  </div>
-                </div>
-
-                <button className="primary-button" disabled={sending}>
-                  {sending ? 'Enviando…' : 'Enviar mensagem'}
-                  <Icon name="send" size={18} />
-                </button>
-              </form>
-            )}
-          </section>
-
-          {tickets.length > 0 && (
-            <section className="panel support-history-panel" aria-labelledby="support-history-title">
-              <span className="eyebrow">HISTÓRICO LOCAL</span>
-              <h3 id="support-history-title">Mensagens enviadas</h3>
-              <ul className="support-ticket-list">
-                {tickets.map((ticket) => (
-                  <li key={ticket.id}>
-                    <div>
-                      <strong>#{ticket.id} · {ticket.subject}</strong>
-                      <small>{ticket.createdAt}</small>
-                    </div>
-                    <p>{ticket.message}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-      ) : (
+      <div className="support-grid">
         <section className="panel support-faq-panel" aria-labelledby="support-faq-title">
           <div className="support-panel-head">
             <div>
-              <span className="eyebrow">DÚVIDAS FREQUENTES</span>
               <h2 id="support-faq-title">Central de Ajuda</h2>
             </div>
           </div>
@@ -336,7 +185,7 @@ export default function Support({ profile, onBack }: { profile: Profile; onBack:
 
           <div className="support-faq-list">
             {filteredFaq.length === 0 ? (
-              <p className="helper-text">Nenhuma dúvida encontrada para esse filtro. Tente outra palavra ou fale conosco.</p>
+              <p className="helper-text">Nenhuma dúvida encontrada para esse filtro. Tente outra palavra ou envie uma mensagem abaixo.</p>
             ) : (
               filteredFaq.map((item) => {
                 const open = openFaqId === item.id
@@ -360,7 +209,128 @@ export default function Support({ profile, onBack }: { profile: Profile; onBack:
             )}
           </div>
         </section>
-      )}
+
+        <section className="panel support-contact-panel" aria-labelledby="support-contact-title">
+          <div className="support-panel-head">
+            <div>
+              <h2 id="support-contact-title">Ainda precisa de ajuda? Fale Conosco</h2>
+            </div>
+            <span className="support-demo-pill" title="Provedor de e-mail ainda não conectado">
+              Envio simulado
+            </span>
+          </div>
+          <p className="helper-text">
+            Não encontrou o que procurava? Sua mensagem será direcionada para <strong>{SUPPORT_EMAIL}</strong>. Enquanto o provedor de e-mail não está conectado, o registro fica salvo localmente com número de protocolo.
+          </p>
+
+          {sentTicket ? (
+            <div className="auth-confirmation support-success" role="status">
+              <span className="auth-confirmation-icon"><Icon name="check" size={22} /></span>
+              <h3>Mensagem registrada!</h3>
+              <p>
+                Protocolo <strong>#{sentTicket.id}</strong> criado para <strong>{sentTicket.subject}</strong>.
+                Responderemos para <strong>{sentTicket.email}</strong>.
+              </p>
+              <div className="support-success-actions">
+                <button type="button" className="primary-button" onClick={() => setSentTicket(null)}>
+                  Enviar outra mensagem
+                </button>
+                <a className="secondary-button support-mailto" href={mailtoHref(sentTicket)}>
+                  Abrir no app de e-mail
+                </a>
+              </div>
+            </div>
+          ) : (
+            <form className="form support-form" onSubmit={handleSubmit} noValidate>
+              <label htmlFor="support-subject">
+                <span>Assunto</span>
+                <select
+                  id="support-subject"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                >
+                  {SUBJECT_OPTIONS.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="support-row-2">
+                <div>
+                  <label htmlFor="support-name">
+                    <span>Seu nome</span>
+                    <input
+                      id="support-name"
+                      value={name}
+                      onChange={(e) => { setName(e.target.value); setErrors((prev) => ({ ...prev, name: undefined })) }}
+                      className={errors.name ? 'input-invalid' : undefined}
+                      placeholder="Como podemos chamar você?"
+                      maxLength={70}
+                    />
+                  </label>
+                  {errors.name && <p className="field-error" role="alert">{errors.name}</p>}
+                </div>
+                <div>
+                  <label htmlFor="support-email">
+                    <span>E-mail para resposta</span>
+                    <input
+                      id="support-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => { setEmail(e.target.value); setErrors((prev) => ({ ...prev, email: undefined })) }}
+                      className={errors.email ? 'input-invalid' : undefined}
+                      placeholder="seu@email.com"
+                      maxLength={254}
+                    />
+                  </label>
+                  {errors.email && <p className="field-error" role="alert">{errors.email}</p>}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="support-message">
+                  <span>Mensagem</span>
+                  <textarea
+                    id="support-message"
+                    rows={5}
+                    value={message}
+                    onChange={(e) => { setMessage(e.target.value); setErrors((prev) => ({ ...prev, message: undefined })) }}
+                    className={errors.message ? 'input-invalid' : undefined}
+                    placeholder="Conte o que aconteceu ou como podemos ajudar…"
+                    maxLength={1000}
+                  />
+                </label>
+                <div className="support-message-meta">
+                  {errors.message ? <p className="field-error" role="alert">{errors.message}</p> : <span />}
+                  <small>{message.length}/1000</small>
+                </div>
+              </div>
+
+              <button className="primary-button" disabled={sending}>
+                {sending ? 'Enviando…' : 'Enviar mensagem'}
+                <Icon name="send" size={18} />
+              </button>
+            </form>
+          )}
+        </section>
+
+        {tickets.length > 0 && (
+          <section className="panel support-history-panel" aria-labelledby="support-history-title">
+            <h3 id="support-history-title">Mensagens enviadas</h3>
+            <ul className="support-ticket-list">
+              {tickets.map((ticket) => (
+                <li key={ticket.id}>
+                  <div>
+                    <strong>#{ticket.id} · {ticket.subject}</strong>
+                    <small>{ticket.createdAt}</small>
+                  </div>
+                  <p>{ticket.message}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </div>
   )
 }

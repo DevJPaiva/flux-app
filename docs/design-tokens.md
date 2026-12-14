@@ -71,15 +71,18 @@ Os tokens são organizados em **duas coleções principais** usando **kebab-case
 | `gradient/surface-soft` (Dark) | `linear-gradient(128deg, #1b242d 0%, #243342 52%, #2b3528 100%)` | `var(--eg-gradient-soft)` |
 | `gradient/surface-soft` (Light) | `linear-gradient(128deg, #dbe3e9 0%, #eef2f5 52%, #eff2d2 100%)` | `var(--eg-gradient-soft)` |
 
-#### Danger (Erro / Ação Destrutiva)
-| Token (Figma) | Valor Hex | CSS Variable (`WEB`) |
-|---|---|---|
-| `color/danger-50` | `#fcf0f1` | `var(--flux-danger-50)` |
-| `color/danger-200` | `#eac4c9` | `var(--flux-danger-200)` |
-| `color/danger-300` | `#ffb3bb` | `var(--flux-danger-300)` |
-| `color/danger-600` | `#a53540` | `var(--flux-danger-600)` |
-| `color/danger-800` | `#5e343d` | `var(--flux-danger-800)` |
-| `color/danger-900` | `#2a191d` | `var(--flux-danger-900)` |
+#### Status (Sucesso, Alerta e Perigo — Harmonizados com a Nova ID)
+| Categoria | Token Semântico | Valor (`Dark`) | Valor (`Light`) | CSS Variable (`WEB`) |
+|---|---|---|---|---|
+| Sucesso | `color/text-success` | `#7fd49b` | `#227246` | `var(--eg-success)` |
+| Sucesso | `color/bg-success` | `#17271d` | `#eef7f1` | `var(--eg-success-bg)` |
+| Sucesso | `color/border-success` | `#2a4d36` | `#bddcc8` | `var(--eg-success-border)` |
+| Alerta | `color/text-warning` | `#ecc168` | `#9a6508` | `var(--eg-warning)` |
+| Alerta | `color/bg-warning` | `#292214` | `#fdf6e7` | `var(--eg-warning-bg)` |
+| Alerta | `color/border-warning` | `#564522` | `#ead4a2` | `var(--eg-warning-border)` |
+| Perigo | `color/text-danger` | `#f27b82` | `#c03945` | `var(--eg-danger)` |
+| Perigo | `color/bg-danger` | `#2c181b` | `#fdf0f1` | `var(--eg-danger-bg)` |
+| Perigo | `color/border-danger` | `#5c2d34` | `#edc5c9` | `var(--eg-danger-border)` |
 
 #### Alpha / Overlays
 | Token (Figma) | Valor RGBA | CSS Variable (`WEB`) |
@@ -182,7 +185,9 @@ Todos os tokens semânticos utilizam **kebab-case** e apontam via **alias (`VARI
 | `color/bg-tint-strong` | `#253240` | `#dbe3e9` (Mist) | `var(--eg-tint-strong)` |
 | `color/bg-card-offwhite` | `#fbfbf8` (Canvas) | `#fbfbf8` (Canvas) | `var(--eg-card)` |
 | `color/bg-card-mist` | `#dbe3e9` (Mist) | `#dbe3e9` (Mist) | `var(--eg-card-mist)` |
-| `color/bg-danger` | `#2a191d` | `#fcf0f1` | `var(--eg-danger-bg)` |
+| `color/bg-success` | `#17271d` | `#eef7f1` | `var(--eg-success-bg)` |
+| `color/bg-warning` | `#292214` | `#fdf6e7` | `var(--eg-warning-bg)` |
+| `color/bg-danger` | `#2c181b` | `#fdf0f1` | `var(--eg-danger-bg)` |
 | `color/bg-backdrop` | `rgba(18, 18, 18, 0.72)` | `rgba(18, 18, 18, 0.38)` | `var(--eg-backdrop)` |
 | `color/bg-action` | `#e1e5ac` (Pear) | `#121212` (Black) | `var(--eg-action)` |
 | `color/bg-action-hover` | `#cbd187` | `#2a3138` | `var(--eg-action-hover)` |
@@ -200,7 +205,9 @@ Todos os tokens semânticos utilizam **kebab-case** e apontam via **alias (`VARI
 | `color/text-accent` | `#e1e5ac` (Pear) | `#255c8c` | `var(--eg-accent)` |
 | `color/text-on-brand` | `#121212` (Black) | `#121212` (Black) | `var(--eg-on-brand)` |
 | `color/text-on-action` | `#121212` (Black) | `#fbfbf8` (Canvas) | `var(--eg-on-action)` |
-| `color/text-danger` | `#ffb3bb` | `#a53540` | `var(--eg-danger)` |
+| `color/text-success` | `#7fd49b` | `#227246` | `var(--eg-success)` |
+| `color/text-warning` | `#ecc168` | `#9a6508` | `var(--eg-warning)` |
+| `color/text-danger` | `#f27b82` | `#c03945` | `var(--eg-danger)` |
 
 ### 2.3 Cores Semânticas — Bordas (`STROKE_COLOR`)
 | Token Semântico | Valor (`Dark`) | Valor (`Light`) | CSS Variable (`WEB`) |
@@ -209,7 +216,9 @@ Todos os tokens semânticos utilizam **kebab-case** e apontam via **alias (`VARI
 | `color/border-tint` | `#364b60` | `#c5d3de` | `var(--eg-tint-border)` |
 | `color/border-accent` | `#e1e5ac` | `#255c8c` | `var(--eg-accent)` |
 | `color/border-focus` | `#e1e5ac` | `#121212` | `var(--eg-action)` |
-| `color/border-danger` | `#5e343d` | `#eac4c9` | `var(--eg-danger-border)` |
+| `color/border-success` | `#2a4d36` | `#bddcc8` | `var(--eg-success-border)` |
+| `color/border-warning` | `#564522` | `#ead4a2` | `var(--eg-warning-border)` |
+| `color/border-danger` | `#5c2d34` | `#edc5c9` | `var(--eg-danger-border)` |
 
 ### 2.4 Cores Semânticas — Ícones, Gráficos e Efeitos
 | Token Semântico | Alias (`Dark`) | Alias (`Light`) | Escopo | CSS Variable (`WEB`) |

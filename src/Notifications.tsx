@@ -269,7 +269,7 @@ export default function Notifications({
   onChangePrefs: (next: NotificationPrefs) => void
   onBack: () => void
 }) {
-  const [tab, setTab] = useState<'center' | 'prefs'>('center')
+  const [prefsOpen, setPrefsOpen] = useState(false)
   const [selected, setSelected] = useState<AppNotification | null>(null)
 
   const items = buildNotifications(data, balance, prefs, dismissedIds)
@@ -309,94 +309,85 @@ export default function Notifications({
 
   return (
     <div className="view-page notifications-page">
-      <PageHeader title="Notificações" onBack={onBack} />
+      <PageHeader
+        title="Notificações"
+        onBack={onBack}
+        action={
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => setPrefsOpen(true)}
+            aria-label="Configurações de notificações"
+            title="Configurações de notificações"
+          >
+            <Icon name="settings" size={20} />
+          </button>
+        }
+      />
       <div className="page-intro">
-        <span className="eyebrow">AVISOS E PREFERÊNCIAS</span>
         <h2>Fique por dentro<br />do seu fluxo.</h2>
-        <p>Acompanhe alertas de saldo, limites, metas e escolha o que deseja receber.</p>
+        <p>Acompanhe alertas de saldo, limites e metas em tempo real.</p>
       </div>
 
-      <div className="support-tabs" role="tablist" aria-label="Seções de notificações">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'center'}
-          className={tab === 'center' ? 'active' : undefined}
-          onClick={() => setTab('center')}
-        >
-          <Icon name="bell" size={16} />
-          Central {unreadCount > 0 ? `(${unreadCount})` : ''}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'prefs'}
-          className={tab === 'prefs' ? 'active' : undefined}
-          onClick={() => setTab('prefs')}
-        >
-          <Icon name="edit" size={16} />
-          Configurações
-        </button>
-      </div>
-
-      {tab === 'center' ? (
-        <section className="panel notifications-panel" aria-labelledby="notifications-center-title">
-          <div className="support-panel-head">
-            <div>
-              <span className="eyebrow">CENTRAL DE NOTIFICAÇÕES</span>
-              <h2 id="notifications-center-title">Avisos recentes</h2>
-            </div>
-            {items.length > 0 && (
-              <div className="notifications-bulk-actions">
-                {unreadCount > 0 && (
-                  <button type="button" className="text-button" onClick={markAllRead}>
-                    Marcar todas como lidas
-                  </button>
-                )}
-                <button type="button" className="text-button notifications-clear-btn" onClick={clearAll}>
-                  Limpar tudo
-                </button>
-              </div>
-            )}
+      <section className="panel notifications-panel" aria-labelledby="notifications-center-title">
+        <div className="support-panel-head notifications-panel-head">
+          <div>
+            <span className="eyebrow">
+              {unreadCount > 0 ? `${unreadCount} ${unreadCount === 1 ? 'NÃO LIDA' : 'NÃO LIDAS'}` : 'TUDO EM DIA'}
+            </span>
+            <h2 id="notifications-center-title">Avisos recentes</h2>
           </div>
-
-          {items.length === 0 ? (
-            <Empty icon="bell" title="Nenhum aviso no momento">
-              <p>Quando houver atualizações de saldo, limites, metas ou conta, elas aparecerão aqui.</p>
-            </Empty>
-          ) : (
-            <ul className="notifications-list">
-              {items.map((item) => {
-                const unread = !readIds.includes(item.id)
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className={`notification-item${unread ? ' unread' : ''}${item.tone ? ` tone-${item.tone}` : ''}`}
-                      onClick={() => openNotification(item)}
-                    >
-                      <span className="row-icon"><Icon name={item.icon} size={18} /></span>
-                      <div className="notification-copy">
-                        <div className="notification-top">
-                          <strong>{item.title}</strong>
-                          <small>{item.time}</small>
-                        </div>
-                        <p>{item.description}</p>
-                      </div>
-                      {unread && <span className="notification-dot" aria-label="Não lida" />}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
+          {items.length > 0 && (
+            <div className="notifications-bulk-actions">
+              {unreadCount > 0 && (
+                <button type="button" className="notifications-action-btn" onClick={markAllRead}>
+                  <Icon name="check" size={14} />
+                  <span>Marcar lidas</span>
+                </button>
+              )}
+              <button type="button" className="notifications-action-btn notifications-clear-btn" onClick={clearAll}>
+                <Icon name="trash" size={14} />
+                <span>Limpar tudo</span>
+              </button>
+            </div>
           )}
-        </section>
-      ) : (
-        <section className="panel notifications-prefs-panel" aria-labelledby="notifications-prefs-title">
-          <span className="eyebrow">PREFERÊNCIAS</span>
-          <h2 id="notifications-prefs-title">Configurações de Notificações</h2>
-          <p className="helper-text settings-description">Ative ou desative individualmente cada tipo de alerta.</p>
+        </div>
 
+        {items.length === 0 ? (
+          <Empty icon="bell" title="Nenhum aviso no momento">
+            <p>Quando houver atualizações de saldo, limites, metas ou conta, elas aparecerão aqui.</p>
+          </Empty>
+        ) : (
+          <ul className="notifications-list">
+            {items.map((item) => {
+              const unread = !readIds.includes(item.id)
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={`notification-item${unread ? ' unread' : ''}${item.tone ? ` tone-${item.tone}` : ''}`}
+                    onClick={() => openNotification(item)}
+                  >
+                    <span className="row-icon"><Icon name={item.icon} size={18} /></span>
+                    <div className="notification-copy">
+                      <div className="notification-top">
+                        <strong>{item.title}</strong>
+                        <small>{item.time}</small>
+                      </div>
+                      <p>{item.description}</p>
+                    </div>
+                    {unread && <span className="notification-dot" aria-label="Não lida" />}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      {prefsOpen && (
+        <Sheet title="Configurações de notificações" close={() => setPrefsOpen(false)}>
+          <p className="helper-text settings-description">Ative ou desative individualmente cada tipo de alerta.</p>
           <div className="notifications-switches">
             {PREF_ROWS.map((row) => (
               <button
@@ -415,7 +406,7 @@ export default function Notifications({
               </button>
             ))}
           </div>
-        </section>
+        </Sheet>
       )}
 
       {selected && (

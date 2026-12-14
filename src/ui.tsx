@@ -3,12 +3,14 @@ import { createPortal } from 'react-dom'
 import {
   ArrowRight, Bell, Calendar, Camera, Car, Check, ChevronRight, CreditCard,
   Eye, EyeOff, FileText, Home, Monitor, Moon, Pencil, Plus, Repeat, Send,
-  ShoppingBag, SlidersHorizontal, Sparkles, Sun, Target, Trash2, Upload, Wallet, X,
+  Settings, ShoppingBag, SlidersHorizontal, Sparkles, Sun, Target, Trash2, Upload, Wallet, X,
   type LucideIcon,
 } from 'lucide-react'
-import type { IconName } from './finance'
+import { categoryIcon, type CardBrand, type IconName, type PaymentMethod } from './finance'
+import { getMerchantLogoUrl, isLogoFailed, markLogoFailed } from './lib/merchantLogo'
+import { getBankLogoUrl } from './lib/bankCatalog'
 
-const LUCIDE_ICONS: Record<IconName, LucideIcon> = {
+const LUCIDE_ICONS: Record<Exclude<IconName, 'pix'>, LucideIcon> = {
   plus: Plus,
   card: CreditCard,
   target: Target,
@@ -36,11 +38,168 @@ const LUCIDE_ICONS: Record<IconName, LucideIcon> = {
   monitor: Monitor,
   bell: Bell,
   tune: SlidersHorizontal,
+  settings: Settings,
 }
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+  if (name === 'pix') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden="true">
+        <path
+          fill="#32BCAD"
+          d="M112.57 391.19c20.056 0 38.928-7.808 53.12-22l76.693-76.692c5.385-5.404 14.765-5.384 20.15 0l76.989 76.989c14.191 14.172 33.045 21.98 53.12 21.98h15.098l-97.138 97.139c-30.326 30.344-79.505 30.344-109.85 0l-97.415-97.416h9.232zm280.068-271.294c-20.056 0-38.929 7.809-53.12 22l-76.97 76.99c-5.551 5.53-14.6 5.568-20.15-.02l-76.711-76.693c-14.192-14.191-33.046-21.999-53.12-21.999h-9.234l97.416-97.416c30.344-30.344 79.523-30.344 109.867 0l97.138 97.138h-15.116z"
+        />
+        <path
+          fill="#32BCAD"
+          d="M22.758 200.753l58.024-58.024h31.787c13.84 0 27.384 5.605 37.172 15.394l76.694 76.693c7.178 7.179 16.596 10.768 26.033 10.768 9.417 0 18.854-3.59 26.014-10.75l76.989-76.99c9.787-9.787 23.331-15.393 37.171-15.393h37.654l58.3 58.302c30.343 30.344 30.343 79.523 0 109.867l-58.3 58.303H392.64c-13.84 0-27.384-5.605-37.171-15.394l-76.97-76.99c-13.914-13.894-38.172-13.894-52.066.02l-76.694 76.674c-9.788 9.788-23.332 15.413-37.172 15.413H80.782L22.758 310.62c-30.344-30.345-30.344-79.524 0-109.868z"
+        />
+      </svg>
+    )
+  }
   const LucideComponent = LUCIDE_ICONS[name]
   return <LucideComponent size={size} strokeWidth={1.75} aria-hidden="true" />
+}
+
+export function BankLogo({ bank, lightText = false }: { bank?: string; lightText?: boolean }) {
+  const logoUrl = getBankLogoUrl(bank, 64)
+  const [failed, setFailed] = useState(() => (logoUrl ? isLogoFailed(logoUrl) : false))
+  useEffect(() => {
+    setFailed(logoUrl ? isLogoFailed(logoUrl) : false)
+  }, [logoUrl])
+
+  if (logoUrl && !failed) {
+    return (
+      <span className="card-bank-badge" title={bank}>
+        <img
+          src={logoUrl}
+          alt={bank || ''}
+          width={28}
+          height={28}
+          decoding="async"
+          onError={() => {
+            markLogoFailed(logoUrl)
+            setFailed(true)
+          }}
+        />
+        <span>{bank}</span>
+      </span>
+    )
+  }
+
+  if (bank) {
+    return <span className="card-bank-name">{bank}</span>
+  }
+
+  return <Brand height={20} tone={lightText ? 'white' : 'black'} />
+}
+
+export function BankRowIcon({ bank }: { bank?: string }) {
+  const logoUrl = getBankLogoUrl(bank, 64)
+  const [failed, setFailed] = useState(() => (logoUrl ? isLogoFailed(logoUrl) : false))
+  useEffect(() => {
+    setFailed(logoUrl ? isLogoFailed(logoUrl) : false)
+  }, [logoUrl])
+
+  if (logoUrl && !failed) {
+    return (
+      <span className="row-icon row-icon--brand">
+        <img
+          src={logoUrl}
+          alt=""
+          width={42}
+          height={42}
+          loading="lazy"
+          decoding="async"
+          onError={() => {
+            markLogoFailed(logoUrl)
+            setFailed(true)
+          }}
+        />
+      </span>
+    )
+  }
+
+  return (
+    <span className="row-icon">
+      <Icon name="card" />
+    </span>
+  )
+}
+
+export function CardNetworkBadge({ brand }: { brand?: CardBrand }) {
+  if (!brand || brand === 'none') return null
+  if (brand === 'mastercard') {
+    return (
+      <span className="card-network" role="img" aria-label="Mastercard">
+        <i /><i />
+      </span>
+    )
+  }
+  const labels: Record<Exclude<CardBrand, 'none' | 'mastercard'>, string> = {
+    visa: 'VISA',
+    elo: 'elo',
+    amex: 'AMEX',
+  }
+  return (
+    <span className={`card-network-wordmark card-network-wordmark--${brand}`} aria-label={labels[brand]}>
+      {labels[brand]}
+    </span>
+  )
+}
+export function TransactionIcon({
+  name,
+  category,
+  income = false,
+  paymentMethod,
+  size = 'default',
+}: {
+  name: string
+  category: string
+  income?: boolean
+  paymentMethod?: PaymentMethod
+  size?: 'default' | 'large'
+}) {
+  const logoUrl = income ? null : getMerchantLogoUrl(name)
+  const [failed, setFailed] = useState(() => (logoUrl ? isLogoFailed(logoUrl) : false))
+  useEffect(() => {
+    setFailed(logoUrl ? isLogoFailed(logoUrl) : false)
+  }, [logoUrl])
+
+  const largeClass = size === 'large' ? ' large' : ''
+  const iconDim = size === 'large' ? 56 : 42
+
+  if (income && (paymentMethod === 'pix' || /\bpix\b/i.test(name))) {
+    return (
+      <span className={`row-icon row-icon--pix${largeClass}`}>
+        <Icon name="pix" size={size === 'large' ? 26 : 21} />
+      </span>
+    )
+  }
+
+  if (logoUrl && !failed) {
+    return (
+      <span className={`row-icon row-icon--brand${largeClass}`}>
+        <img
+          src={logoUrl}
+          alt=""
+          width={iconDim}
+          height={iconDim}
+          loading="lazy"
+          decoding="async"
+          onError={() => {
+            markLogoFailed(logoUrl)
+            setFailed(true)
+          }}
+        />
+      </span>
+    )
+  }
+
+  return (
+    <span className={`row-icon${largeClass}${income ? ' income' : ''}`}>
+      <Icon name={income ? 'wallet' : categoryIcon(category)} size={size === 'large' ? 24 : 20} />
+    </span>
+  )
 }
 export type BrandTone = 'auto' | 'black' | 'white' | 'mist' | 'blue' | 'pear'
 
@@ -101,7 +260,7 @@ export function Brand({
 export function Avatar({ name, src, alt = '' }: { name?: string; src?: string; alt?: string }) {
   const [failed, setFailed] = useState(false)
   useEffect(() => { setFailed(false) }, [src])
-  if (src && !failed) return <img src={src} alt={alt} onError={() => setFailed(true)} />
+  if (src && !failed) return <img src={src} alt={alt} width={46} height={46} decoding="async" onError={() => setFailed(true)} />
   const initial = (name || '').trim().charAt(0).toUpperCase() || 'F'
   return <span className="avatar-initial" aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>{initial}</span>
 }
@@ -158,7 +317,6 @@ export function SuccessState({
       <div className="success-state-actions">
         <button type="button" className="primary-button" onClick={onAction}>
           {actionLabel}
-          <Icon name="arrow" size={18} />
         </button>
         {secondaryLabel && onSecondary && (
           <button type="button" className="secondary-button" onClick={onSecondary}>

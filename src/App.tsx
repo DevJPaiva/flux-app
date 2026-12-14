@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   PAYMENT_METHOD_LABELS, STORAGE_KEY, addCategory, calculateBalance, categoryIcon, categoryTotals, cents,
-  importInvoiceBatch, initialData, isCustomCategory, isDebitCard, isIncome, money, monthExpenses,
+  importInvoiceBatch, initialData, isCustomCategory, isDebitCard, isIncome, money, monthComparison, monthExpenses,
   paymentLabel, pct, prettyDate, readData, removeCard, removeCategory, removeExpense, removeGoal,
   removeInvoiceBatch, resolvePaymentMethod, updateCategory, upsertExpense, upsertGoal,
   type Card, type FinanceData, type Goal, type InvoiceBatch, type PaymentMethod, type Transaction, type TransactionType, type View,
 } from './finance'
-import { AccessTransition, Avatar, Brand, Empty, Icon, PageHeader, Progress, Sheet, SplashScreen, SuccessState, Toast, type ToastTone } from './ui'
+import { AccessTransition, Avatar, BankLogo, BankRowIcon, Brand, CardNetworkBadge, Empty, Icon, PageHeader, Progress, Sheet, SplashScreen, SuccessState, Toast, TransactionIcon, type ToastTone } from './ui'
+import { isLightTextCardTone } from './lib/bankCatalog'
 import { runAccessTransition, useHomeEntrance, useViewEntrance, useWalletCardPulse } from './animations'
 import { BalanceForm, BudgetForm, CardForm, CategoryForm, ExpenseForm, GoalForm, SaveForm } from './forms'
 import Auth, { type AuthField, type AuthFieldErrors, type AuthMode } from './Auth'
@@ -20,12 +21,12 @@ import BottomNavigation from './BottomNavigation'
 import Transactions from './Transactions'
 import Premium from './Premium'
 import { getRememberSession, isSupabaseConfigured, setRememberSession, supabase } from './lib/supabase'
+import { consumeFreeScan, getRemainingFreeScans } from './lib/receiptScanner'
 import {
   addCategoryDb, deleteAccountDataDb, deleteCardDb, deleteCategoryDb,
   deleteGoalDb, deleteInvoiceBatchDb, deleteTransactionDb, importInvoiceBatchDb, loadUserFinanceData,
   removeAvatarDb, saveToGoalDb, updateCategoryDb, updateProfileDb, uploadAvatarDb, upsertCardDb, upsertGoalDb, upsertTransactionDb,
 } from './lib/fluxApi'
-const Invoice = lazy(() => import('./Invoice'))
 const Assistant = lazy(() => import('./Assistant'))
 const Support = lazy(() => import('./Support'))
 
@@ -58,8 +59,23 @@ function Home({ data, hidden, setHidden, balance, unreadCount, open, navigate }:
   const month = monthExpenses(data.transactions)
   const total = cents(month.reduce((sum, item) => sum + item.amount, 0))
   const categories = categoryTotals(data.transactions, data.categories).filter((c) => c.value > 0)
-  const comparison = Math.round((total / (2340 / .88) - 1) * 100)
+  const comparison = monthComparison(data.transactions, data.budget)
   const transactions = [...data.transactions].sort((a, b) => b.date.localeCompare(a.date))
+  const creditCards = data.cards.filter((c) => !isDebitCard(c))
+  const debitCards = data.cards.filter((c) => isDebitCard(c))
+  const creditBill = cents(creditCards.reduce((sum, c) => sum + c.bill, 0))
+  const creditLimit = cents(creditCards.reduce((sum, c) => sum + c.limit, 0))
+  const creditUsedPct = creditLimit > 0 ? pct(creditBill, creditLimit) : 0
+  const debitMonthSpend = cents(month.filter((t) => resolvePaymentMethod(t, data.cards) === 'debit').reduce((sum, t) => sum + t.amount, 0))
+  const pixCashMonthSpend = cents(month.filter((t) => {
+    const method = resolvePaymentMethod(t, data.cards)
+    return method === 'pix' || method === 'cash'
+  }).reduce((sum, t) => sum + t.amount, 0))
+  const walletSubtitle = creditCards.length > 0
+    ? `${data.cards.length} ${data.cards.length === 1 ? 'cartão' : 'cartões'} · Pix, débito e dinheiro`
+    : debitCards.length > 0
+      ? `${debitCards.length} ${debitCards.length === 1 ? 'cartão de débito' : 'cartões de débito'} · Pix e dinheiro`
+      : 'Pix e dinheiro · nenhum cartão cadastrado'
   return <div ref={homeRef}>
     <header className="home-header">
       <button className="avatar" onClick={() => open({ type: 'account' })} aria-label="Abrir conta"><Avatar name={data.profile.name} src={data.profile.avatarUrl} /></button>
@@ -69,7 +85,6 @@ function Home({ data, hidden, setHidden, balance, unreadCount, open, navigate }:
           <Icon name="bell" size={20} />
           {unreadCount > 0 && <span className="bell-badge" aria-label={`${unreadCount} não lidas`} />}
         </button>
-        <Brand height={22} />
       </div>
     </header>
     <section className="balance-card">
@@ -77,13 +92,63 @@ function Home({ data, hidden, setHidden, balance, unreadCount, open, navigate }:
       <div className="balance-copy"><span>Seu saldo disponível</span><div><strong aria-label={hidden ? 'Saldo oculto' : undefined}>{hidden ? <>R$ <span style={{ letterSpacing: '.12em' }}>******</span></> : money(balance)}</strong><button onClick={() => setHidden(!hidden)} aria-label={hidden ? 'Mostrar saldo' : 'Ocultar saldo'}><Icon name={hidden ? 'eye' : 'eyeOff'} /></button><button onClick={() => open({ type: 'balance' })} aria-label="Ajustar saldo inicial" title="Ajustar saldo inicial"><Icon name="edit" size={18} /></button></div></div>
       <span className="balance-foot">Registros manuais · atualizado agora</span>
     </section>
-    <section className="shortcuts home-secondary-shortcuts" aria-label="Atalhos">
-      <button className="shortcut" onClick={() => navigate('invoice')}><span><Icon name="file" /></span><strong>Fatura</strong></button>
-      <button className="shortcut" onClick={() => navigate('cards')}><span><Icon name="card" /></span><strong>Cartões</strong></button>
+    <section className="wallet-summary-wrap" aria-label="Atalho da carteira">
+      <button type="button" className="wallet-summary-card" onClick={() => navigate('cards')}>
+        <div className="wallet-summary-left">
+          <span className="wallet-summary-icon"><Icon name="wallet" size={19} /></span>
+          <span className="wallet-summary-copy">
+            <strong>Carteira</strong>
+            <small>{walletSubtitle}</small>
+          </span>
+        </div>
+        <div className="wallet-summary-right">
+          {creditCards.length > 0 ? (
+            <>
+              <span className="wallet-summary-bill">
+                <small>{creditCards.length === 1 ? 'Fatura atual' : 'Total em faturas'}</small>
+                <strong>{money(creditBill)}</strong>
+              </span>
+              {creditLimit > 0 && (
+                <span className="wallet-summary-pill">
+                  {creditUsedPct}% {creditCards.length === 1 ? 'do limite' : 'do limite total'}
+                </span>
+              )}
+            </>
+          ) : debitCards.length > 0 ? (
+            <span className="wallet-summary-bill">
+              <small>No débito este mês</small>
+              <strong>{money(debitMonthSpend)}</strong>
+            </span>
+          ) : (
+            <>
+              {pixCashMonthSpend > 0 && (
+                <span className="wallet-summary-bill">
+                  <small>Pix e dinheiro</small>
+                  <strong>{money(pixCashMonthSpend)}</strong>
+                </span>
+              )}
+              <span className="wallet-summary-cta">+ Cadastrar cartão</span>
+            </>
+          )}
+          <Icon name="chevron" size={18} />
+        </div>
+      </button>
     </section>
     <div className="home-grid">
       <section className="panel month-panel">
-        <div className="section-heading"><div><span className="eyebrow">ESTE MÊS</span><h2>{money(total)}</h2></div><span className="comparison">{comparison <= 0 ? '↓' : '↑'} {Math.abs(comparison)}% <em>vs. mês anterior</em></span></div>
+        <div className="section-heading">
+          <div><span className="eyebrow">ESTE MÊS</span><h2>{money(total)}</h2></div>
+          {comparison.kind === 'delta' && (
+            <span className="comparison">
+              {comparison.percent === 0 ? '0%' : `${comparison.percent < 0 ? '↓' : '↑'} ${Math.abs(comparison.percent)}%`} <em>vs. mês anterior</em>
+            </span>
+          )}
+          {comparison.kind === 'budget' && (
+            <span className="comparison">
+              {comparison.percent}% <em>do orçamento</em>
+            </span>
+          )}
+        </div>
         {categories.length ? <>
           <div className="category-bars" aria-hidden="true">{categories.map((c) => <div key={c.name} className={`category-bar ${c.tone}`} style={{ flex: c.value }} />)}</div>
           <div className="category-list">{categories.slice(0, showCategories ? undefined : 3).map((c) => <div key={c.name}><span><i className={c.tone} />{c.name}</span><strong>{money(c.value)}</strong><small>{pct(c.value, total)}%</small></div>)}</div>
@@ -91,11 +156,11 @@ function Home({ data, hidden, setHidden, balance, unreadCount, open, navigate }:
         </> : <Empty title="Um mês para começar"><p>Adicione sua primeira compra para acompanhar os gastos.</p></Empty>}
       </section>
       <section className="panel transactions-panel">
-        <div className="section-heading"><div><span className="eyebrow">MOVIMENTAÇÕES</span><h2>Últimas transações</h2></div></div>
+        <div className="section-heading"><div><h2>Últimas transações</h2></div></div>
         {transactions.length ? <div className="transactions-list">{transactions.slice(0, 3).map((item) => {
           const income = isIncome(item)
           return <button className="transaction-row" key={item.id} onClick={() => open({ type: 'transaction', transaction: item })}>
-            <span className={`row-icon${income ? ' income' : ''}`}><Icon name={income ? 'wallet' : categoryIcon(item.category)} /></span><span className="transaction-copy"><strong>{item.name}</strong><small>{item.category} · {prettyDate(item.date)}</small></span><strong className={`transaction-value${income ? ' income' : ''}`}>{income ? '+' : '−'} {money(item.amount)}</strong><Icon name="chevron" size={16} />
+            <TransactionIcon name={item.name} category={item.category} income={income} paymentMethod={item.paymentMethod} /><span className="transaction-copy"><strong>{item.name}</strong><small>{item.category} · {prettyDate(item.date)}</small></span><strong className={`transaction-value${income ? ' income' : ''}`}>{income ? '+' : '−'} {money(item.amount)}</strong><Icon name="chevron" size={16} />
           </button>
         })}</div> : <Empty title="Nenhuma compra registrada"><p>Seu próximo gasto ou receita pode entrar por aqui.</p><button className="text-button" onClick={() => open({ type: 'expense' })}>Adicionar movimentação</button></Empty>}
         {transactions.length > 0 && <button className="text-button section-link" onClick={() => navigate('transactions')}>Analisar todas as transações<Icon name="arrow" size={15} /></button>}
@@ -107,6 +172,9 @@ function Home({ data, hidden, setHidden, balance, unreadCount, open, navigate }:
 function Wallet({ data, onBack, open }: { data: FinanceData; onBack: () => void; open: (sheet: Overlay) => void }) {
   const [selectedId, setSelectedId] = useState(data.cards[0]?.id)
   const stackRef = useRef<HTMLDivElement>(null)
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const dragState = useRef<{ active: boolean; startX: number; scrollLeft: number; moved: boolean }>({ active: false, startX: 0, scrollLeft: 0, moved: false })
+  const [draggingTabs, setDraggingTabs] = useState(false)
   const selected = data.cards.find((c) => c.id === selectedId) || data.cards[0]
   useWalletCardPulse(stackRef, selected?.id)
   const ordered = selected ? [selected, ...data.cards.filter((c) => c.id !== selected.id)] : []
@@ -128,53 +196,169 @@ function Wallet({ data, onBack, open }: { data: FinanceData; onBack: () => void;
     setSelectedId(data.cards[(currentIndex + 1) % data.cards.length].id)
   }
   return <div className="view-page">
-    <PageHeader title="Meus cartões" onBack={onBack} action={<button className="icon-button" onClick={() => open({ type: 'card' })} aria-label="Novo cartão"><Icon name="plus" /></button>} />
-    <div className="page-intro"><span className="eyebrow">SUA CARTEIRA</span><h2>Todos os cartões.<br />Nenhuma surpresa.</h2><p>Crédito, débito e formas de pagamento do seu mês, em um só lugar.</p></div>
+    <PageHeader title="Carteira" onBack={onBack} action={<button className="icon-button" onClick={() => open({ type: 'card' })} aria-label="Novo cartão"><Icon name="plus" /></button>} />
+    <div className="page-intro"><h2>Todos os cartões.<br />Nenhuma surpresa.</h2><p>Crédito, débito e formas de pagamento do seu mês, em um só lugar.</p></div>
     {!selected ? (
       <div className="cards-layout">
         <section className="panel"><Empty icon="card" title="Sua carteira começa aqui"><p>Cadastre um cartão de crédito ou débito para organizar seus gastos, ou use Pix e Dinheiro direto nas transações.</p><button className="primary-button" onClick={() => open({ type: 'card' })}>Adicionar cartão</button></Empty></section>
         <section className="panel upcoming"><div className="section-heading"><div><span className="eyebrow">ESTE MÊS</span><h2>Meios de pagamento</h2></div></div>
-          {methodTotals.map((item) => <div className="bill-row" key={item.method}><span className="row-icon"><Icon name={item.method === 'credit' || item.method === 'debit' ? 'card' : 'wallet'} /></span><span className="bill-copy"><strong>{item.label}</strong><small>Gastos registrados no mês</small></span><strong>{money(item.total)}</strong></div>)}
+          {methodTotals.map((item) => <div className="bill-row" key={item.method}><span className={`row-icon${item.method === 'pix' ? ' row-icon--pix' : ''}`}><Icon name={item.method === 'pix' ? 'pix' : item.method === 'credit' || item.method === 'debit' ? 'card' : 'wallet'} /></span><span className="bill-copy"><strong>{item.label}</strong><small>Gastos registrados no mês</small></span><strong>{money(item.total)}</strong></div>)}
         </section>
       </div>
     ) : <div className="cards-layout">
       <section>
-        <div ref={stackRef} className="card-stack standardized-stack" style={{ '--stack-count': Math.min(ordered.length, 3) } as CSSProperties} onClick={rotate} role="button" tabIndex={0} aria-label={`Cartão ${selected.name} em destaque. Ative para trocar.`} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); rotate() } }}>
-          {ordered.slice(0, 3).map((card, index, visible) => {
-            const debit = isDebitCard(card)
-            const cardSpend = debit ? cents(monthItems.filter((t) => t.cardId === card.id).reduce((sum, t) => sum + t.amount, 0)) : card.bill
-            return <article key={card.id} className={`wallet-card standardized-card ${card.tone}`} aria-hidden={index !== 0} style={{ '--index': index, '--stack-offset': visible.length - index - 1, zIndex: visible.length - index } as CSSProperties}>
-              <div className="wallet-heading"><span>{card.name}</span><strong>•• {card.end}</strong></div>
-              <svg className="card-chip" viewBox="0 0 42 32" width="38" height="29" aria-label="Chip" role="img"><rect x="1" y="1" width="40" height="30" rx="7" fill="#dbd2b2" stroke="#94886c" /><path d="M15 1v9l-5 6 5 6v9M27 1v9l5 6-5 6v9M1 10h14M1 22h14M27 10h14M27 22h14M15 10h12v12H15" fill="none" stroke="#94886c" strokeWidth=".8" /></svg>
-              <span className="wallet-brand"><Brand height={20} tone="black" /></span><span className="wallet-label">{debit ? 'Cartão de Débito' : 'Fatura atual'}</span><h2>{money(cardSpend)}</h2>
-              <div className="wallet-bottom"><span><strong>{data.profile.name.toUpperCase()}</strong><small>{debit ? 'Débito à vista' : `Vence em ${card.due} dias`}</small></span><span className="card-network" role="img" aria-label="Bandeira Mastercard ilustrativa"><i /><i /></span></div>
-            </article>
-          })}
+        {(() => {
+          const stackCards = ordered.slice(0, 10)
+          const count = stackCards.length
+          const stackStep = count <= 1 ? 0
+            : count === 2 ? 44
+              : count === 3 ? 38
+                : count === 4 ? 30
+                  : count === 5 ? 24
+                    : Math.max(13, Math.round(112 / (count - 1)))
+          const compactBack = stackStep < 22
+          return (
+            <div
+              ref={stackRef}
+              className={`card-stack standardized-stack${compactBack ? ' standardized-stack--compact' : ''}`}
+              style={{ '--stack-count': count, '--stack-step': `${stackStep}px` } as CSSProperties}
+              onClick={rotate}
+              role="button"
+              tabIndex={0}
+              aria-label={`Cartão ${selected.name} em destaque. Ative para trocar.`}
+              onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); rotate() } }}
+            >
+              {stackCards.map((card, index, visible) => {
+                const debit = isDebitCard(card)
+                const lightText = isLightTextCardTone(card.tone, card.customColor)
+                const cardSpend = debit ? cents(monthItems.filter((t) => t.cardId === card.id).reduce((sum, t) => sum + t.amount, 0)) : card.bill
+                const isFront = index === 0
+                const customStyle: CSSProperties = card.tone === 'custom' && card.customColor
+                  ? {
+                    background: `linear-gradient(135deg, ${card.customColor} 0%, color-mix(in srgb, ${card.customColor} 78%, #000) 100%)`,
+                    color: lightText ? '#fbfbf8' : '#121212',
+                  }
+                  : {}
+                return (
+                  <article
+                    key={card.id}
+                    className={`wallet-card standardized-card ${card.tone}${lightText ? ' card-light-text' : ''}${isFront ? ' is-front' : ' is-back'}`}
+                    aria-hidden={!isFront}
+                    onClick={!isFront ? (event) => { event.stopPropagation(); setSelectedId(card.id) } : undefined}
+                    title={!isFront ? `Selecionar ${card.name} •• ${card.end}` : undefined}
+                    style={{ ...customStyle, '--index': index, '--stack-offset': visible.length - index - 1, zIndex: visible.length - index } as CSSProperties}
+                  >
+                    <div className="wallet-heading"><span>{card.name}</span><strong>•• {card.end}</strong></div>
+                    <svg className="card-chip" viewBox="0 0 42 32" width="38" height="29" aria-label="Chip" role="img"><rect x="1" y="1" width="40" height="30" rx="7" fill="#dbd2b2" stroke="#94886c" /><path d="M15 1v9l-5 6 5 6v9M27 1v9l5 6-5 6v9M1 10h14M1 22h14M27 10h14M27 22h14M15 10h12v12H15" fill="none" stroke="#94886c" strokeWidth=".8" /></svg>
+                    <span className="wallet-brand"><BankLogo bank={card.bank} lightText={lightText} /></span>
+                    <span className="wallet-label">{debit ? 'Cartão de Débito' : 'Fatura atual'}</span>
+                    <h2>{money(cardSpend)}</h2>
+                    <div className="wallet-bottom">
+                      <span>
+                        <strong>{data.profile.name.toUpperCase()}</strong>
+                        <small>{debit ? 'Débito à vista' : `Vence em ${card.due} dias`}</small>
+                      </span>
+                      {card.brand && card.brand !== 'none'
+                        ? <CardNetworkBadge brand={card.brand} />
+                        : debit
+                          ? <span className="card-debit-badge">DÉBITO</span>
+                          : null}
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )
+        })()}
+        <p className="stack-hint">Toque em qualquer cartão da pilha ou deslize abaixo</p>
+        <div
+          ref={tabsRef}
+          className={`card-tabs${data.cards.length > 3 ? ' card-tabs--scroll' : ''}${draggingTabs ? ' is-dragging' : ''}`}
+          aria-label="Selecionar cartão"
+          onMouseDown={(event) => {
+            if (data.cards.length <= 3 || !tabsRef.current) return
+            dragState.current = {
+              active: true,
+              startX: event.clientX,
+              scrollLeft: tabsRef.current.scrollLeft,
+              moved: false,
+            }
+          }}
+          onMouseMove={(event) => {
+            if (!dragState.current.active || !tabsRef.current) return
+            const dx = event.clientX - dragState.current.startX
+            if (!dragState.current.moved && Math.abs(dx) > 5) {
+              dragState.current.moved = true
+              setDraggingTabs(true)
+            }
+            if (dragState.current.moved) {
+              event.preventDefault()
+              tabsRef.current.scrollLeft = dragState.current.scrollLeft - dx
+            }
+          }}
+          onMouseUp={() => {
+            dragState.current.active = false
+            setDraggingTabs(false)
+          }}
+          onMouseLeave={() => {
+            dragState.current.active = false
+            setDraggingTabs(false)
+          }}
+          onClickCapture={(event) => {
+            if (dragState.current.moved) {
+              event.preventDefault()
+              event.stopPropagation()
+              dragState.current.moved = false
+            }
+          }}
+        >
+          {data.cards.length > 3 ? (
+            <div className="card-tabs-rows">
+              <div className="card-tabs-row">
+                {data.cards.filter((_, i) => i % 2 === 0).map((card) => (
+                  <button aria-pressed={card.id === selected.id} key={card.id} onClick={() => setSelectedId(card.id)}>
+                    {card.name}<small>•• {card.end} · {isDebitCard(card) ? 'Débito' : 'Crédito'}</small>
+                  </button>
+                ))}
+              </div>
+              <div className="card-tabs-row">
+                {data.cards.filter((_, i) => i % 2 === 1).map((card) => (
+                  <button aria-pressed={card.id === selected.id} key={card.id} onClick={() => setSelectedId(card.id)}>
+                    {card.name}<small>•• {card.end} · {isDebitCard(card) ? 'Débito' : 'Crédito'}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            data.cards.map((card) => (
+              <button aria-pressed={card.id === selected.id} key={card.id} onClick={() => setSelectedId(card.id)}>
+                {card.name}<small>•• {card.end} · {isDebitCard(card) ? 'Débito' : 'Crédito'}</small>
+              </button>
+            ))
+          )}
         </div>
-        <p className="stack-hint">Toque na pilha ou escolha um cartão abaixo</p>
-        <div className="card-tabs" aria-label="Selecionar cartão">{data.cards.map((card) => <button aria-pressed={card.id === selected.id} key={card.id} onClick={() => setSelectedId(card.id)}>{card.name}<small>•• {card.end} · {isDebitCard(card) ? 'Débito' : 'Crédito'}</small></button>)}</div>
         <section className="usage usage-panel" aria-label={selectedDebit ? `Gastos no débito de ${selected.name}` : `Uso do limite de ${selected.name}`}>
           {selectedDebit ? (
             <>
               <div><span>Débito · {selected.name}</span><strong>{money(selectedDebitSpend)}</strong></div>
               <p className="helper-text">Gastos neste cartão descontam diretamente do saldo disponível, sem fatura mensal.</p>
-              <button className="text-button" onClick={() => open({ type: 'card', card: selected })}><Icon name="edit" size={15} />Editar cartão</button>
+              <button className="text-button" onClick={() => open({ type: 'card', card: selected })}><Icon name="edit" size={15} />Editar dados do cartão</button>
             </>
           ) : (
             <>
               <div><span>Uso do limite · {selected.name}</span><strong>{used}%</strong></div><Progress value={used} label="Limite utilizado" />
               <div className="usage-amounts"><span><small>Utilizado</small><strong>{money(selected.bill)}</strong></span><span><small>Disponível</small><strong>{money(Math.max(0, cents(selected.limit - selected.bill)))}</strong></span></div>
               <p className="helper-text">Limite total: {money(selected.limit)}{used > 100 ? ' · Fatura acima do limite cadastrado' : ''}</p>
-              <button className="text-button" onClick={() => open({ type: 'card', card: selected })}><Icon name="edit" size={15} />Editar cartão e fatura</button>
+              <button className="text-button" onClick={() => open({ type: 'card', card: selected })}><Icon name="edit" size={15} />Editar dados do cartão</button>
             </>
           )}
         </section>
       </section>
       <section className="panel upcoming">
-        <div className="section-heading"><div><span className="eyebrow">VISÃO GERAL</span><h2>{creditCards.length ? 'Próximas faturas' : 'Meios de pagamento'}</h2></div></div>
+        <div className="section-heading"><div><h2>{creditCards.length ? 'Próximas faturas' : 'Meios de pagamento'}</h2></div></div>
         {creditCards.length > 0 ? (
           <>
-            {creditCards.map((card) => <button className="bill-row bill-button" key={card.id} onClick={() => { setSelectedId(card.id); open({ type: 'card', card }) }}><span className="row-icon"><Icon name="card" /></span><span className="bill-copy"><strong>{card.name}</strong><small>Vence em {card.due} dias · •• {card.end}</small></span><strong>{money(card.bill)}</strong></button>)}
+            {creditCards.map((card) => <button className="bill-row bill-button" key={card.id} onClick={() => { setSelectedId(card.id); open({ type: 'card', card }) }}><BankRowIcon bank={card.bank} /><span className="bill-copy"><strong>{card.name}</strong><small>Vence em {card.due} dias · •• {card.end}</small></span><strong>{money(card.bill)}</strong></button>)}
             <div className="bill-total"><span>Total em faturas</span><strong>{money(cents(creditCards.reduce((sum, card) => sum + card.bill, 0)))}</strong></div>
           </>
         ) : (
@@ -184,7 +368,7 @@ function Wallet({ data, onBack, open }: { data: FinanceData; onBack: () => void;
           <span className="eyebrow">ESTE MÊS POR PAGAMENTO</span>
           {methodTotals.map((item) => (
             <div className="bill-row" key={item.method}>
-              <span className="row-icon"><Icon name={item.method === 'credit' || item.method === 'debit' ? 'card' : 'wallet'} /></span>
+              <span className={`row-icon${item.method === 'pix' ? ' row-icon--pix' : ''}`}><Icon name={item.method === 'pix' ? 'pix' : item.method === 'credit' || item.method === 'debit' ? 'card' : 'wallet'} /></span>
               <span className="bill-copy"><strong>{item.label}</strong></span>
               <strong>{money(item.total)}</strong>
             </div>
@@ -202,7 +386,7 @@ function Goals({ data, onBack, open }: { data: FinanceData; onBack: () => void; 
   const days = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() - new Date().getDate()
   return <div className="view-page">
     <PageHeader title="Metas" onBack={onBack} action={<button className="icon-button" onClick={() => open({ type: 'goal' })} aria-label="Nova meta"><Icon name="plus" /></button>} />
-    <div className="page-intro"><span className="eyebrow">UM PASSO DE CADA VEZ</span><h2>Cuide do mês.<br />Planeje o que vem.</h2><p>Seu orçamento de hoje e as conquistas de amanhã.</p></div>
+    <div className="page-intro"><h2>Cuide do mês.<br />Planeje o que vem.</h2><p>Seu orçamento de hoje e as conquistas de amanhã.</p></div>
     <div className="goals-layout">
       <section className="goals-budget-col">
         <section className="spend-hero"><div className="spend-heading"><span className="eyebrow dark">{available >= 0 ? 'AINDA PODE GASTAR' : 'ACIMA DO ORÇAMENTO'}</span><button aria-label="Ajustar orçamento do mês" onClick={() => open({ type: 'budget' })}><Icon name="edit" size={17} /></button></div><h2>{money(Math.abs(available))}</h2><p>de {money(data.budget)} · faltam {days} dias</p><Progress value={pct(total, data.budget)} tone="dark" label="Orçamento utilizado" /><span className="budget-foot">{money(total)} gastos · {pct(total, data.budget)}% do teto</span></section>
@@ -261,9 +445,7 @@ export default function App() {
   const [signupResult, setSignupResult] = useState<{ email: string; needsConfirmation: boolean } | null>(null)
   const [pendingEnterUser, setPendingEnterUser] = useState(false)
   const holdAuthSuccessRef = useRef(false)
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    try { return localStorage.getItem('flux-onboarding-done') !== 'true' } catch { return false }
-  })
+  const [showOnboarding, setShowOnboarding] = useState(false)
   const [notificationPrefs, setNotificationPrefs] = useState<NotificationPrefs>(() => loadNotificationPrefs())
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>(() => loadReadIds())
   const [dismissedNotificationIds, setDismissedNotificationIds] = useState<string[]>(() => loadDismissedIds())
@@ -287,6 +469,7 @@ export default function App() {
   const [sheet, setSheet] = useState<Overlay | null>(null)
   const [hidden, setHidden] = useState(data.hideOnOpen)
   const [toast, setToastState] = useState<{ message: string; tone: ToastTone } | null>(null)
+  const [remainingFreeScans, setRemainingFreeScans] = useState<number>(() => getRemainingFreeScans())
   const setToast = (message: string, tone: ToastTone = 'success') => setToastState({ message, tone })
   const [storageError, setStorageError] = useState(false)
   const balance = calculateBalance(data)
@@ -361,7 +544,7 @@ export default function App() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); setStorageError(false) }
     catch { setStorageError(true) }
   }, [data])
-  useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToastState(null), 3500); return () => window.clearTimeout(timer) }, [toast])
+  useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToastState(null), toast.tone === 'error' ? 4200 : 2400); return () => window.clearTimeout(timer) }, [toast])
   useEffect(() => { window.scrollTo(0, 0); document.querySelector<HTMLElement>('.page-header h1')?.focus({ preventScroll: true }) }, [view, authenticated])
   const navigate = (next: View) => setHistory((items) => [...items, next])
   const back = () => setHistory((items) => items.length > 1 ? items.slice(0, -1) : ['home'])
@@ -381,6 +564,7 @@ export default function App() {
 
   const handleLogin = async (email: string, password: string) => {
     clearAuthErrors()
+    setShowOnboarding(false)
     setRememberSession(rememberSession)
     if (!supabase) {
       setData((current) => ({ ...current, profile: { ...current.profile, email: email || current.profile.email } }))
@@ -529,7 +713,6 @@ export default function App() {
   })()
 
   return <main className={`app${authenticated ? ' app--with-navigation' : ''}`}>
-    <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     {!authReady ? <SplashScreen />
       : !authenticated ? <Auth
         mode={authMode}
@@ -635,28 +818,35 @@ export default function App() {
           onChangePrefs={(next) => {
             setNotificationPrefs(next)
             saveNotificationPrefs(next)
-            setToast('Preferências de notificação atualizadas.')
           }}
           onBack={back}
         />}
         <Suspense fallback={<div className="panel" role="status">Preparando sua tela…</div>}>
-          {view === 'invoice' && <Invoice cards={data.cards} categories={data.categories} batches={data.invoiceBatches} transactions={data.transactions} onBack={back} onConfirm={importItems} onDeleteBatch={(batch, activeCount) => setSheet({ type: 'deleteBatch', batch, activeCount })} />}
-          {view === 'assistant' && <Assistant data={data} onBack={back} />}
+          {view === 'assistant' && <Assistant data={data} remainingFreeScans={remainingFreeScans} onOpenPlus={() => navigate('premium')} onBack={back} />}
           {view === 'support' && <Support profile={data.profile} onBack={back} />}
         </Suspense>
         <footer className="app-footer"><Brand height={18} />Entenda seu dinheiro. Cuide do seu fluxo.</footer>
       </div>
       {!sheet && <BottomNavigation view={view} profileName={data.profile.name} avatarUrl={data.profile.avatarUrl} unreadNotifications={unreadNotifications} onOpenAccount={() => setSheet({ type: 'account' })} onAdd={() => setSheet({ type: 'expense' })} onNavigate={(next) => {
         if (next === view) return
-        setHistory((current) => next === 'premium' ? [...current, next] : next === 'home' ? ['home'] : ['home', next])
+        setHistory((current) => next === 'home' ? ['home'] : ['home', next])
       }} />}
       {sheet && <Sheet key={`${sheet.type}-${sheet.type === 'expense' ? sheet.transaction?.id || 'new' : sheet.type === 'card' ? sheet.card?.id || 'new' : sheet.type === 'goal' ? sheet.goal?.id || 'new' : sheet.type === 'budget' ? sheet.category || 'month' : ''}`} title={sheetTitle(sheet)} close={close}>
-        {sheet.type === 'expense' && <ExpenseForm cards={data.cards} categories={data.categories} transaction={sheet.transaction} initialType={sheet.initialType} onSave={(transaction) => {
-          const next = upsertExpense(data, transaction)
-          setData(next)
-          if (userId) sync(upsertTransactionDb(userId, transaction, next.cards))
-          saved(sheet.transaction ? 'Movimentação atualizada.' : isIncome(transaction) ? 'Receita adicionada. Saldo atualizado.' : 'Gasto adicionado. Tudo atualizado.')
-        }} />}
+        {sheet.type === 'expense' && <ExpenseForm
+          cards={data.cards}
+          categories={data.categories}
+          transaction={sheet.transaction}
+          initialType={sheet.initialType}
+          remainingFreeScans={remainingFreeScans}
+          onConsumeScan={() => setRemainingFreeScans(consumeFreeScan())}
+          onOpenPlus={() => { close(); navigate('premium') }}
+          onSave={(transaction) => {
+            const next = upsertExpense(data, transaction)
+            setData(next)
+            if (userId) sync(upsertTransactionDb(userId, transaction, next.cards))
+            saved(sheet.transaction ? 'Movimentação atualizada.' : isIncome(transaction) ? 'Receita adicionada. Saldo atualizado.' : 'Gasto adicionado. Tudo atualizado.')
+          }}
+        />}
         {sheet.type === 'balance' && <BalanceForm value={data.initialBalance} onSave={(initialBalance) => {
           setData((current) => ({ ...current, initialBalance }))
           if (userId) sync(updateProfileDb(userId, { initial_balance: initialBalance }))
@@ -747,7 +937,7 @@ export default function App() {
           saved('Categoria excluída.')
         }}>Sim, excluir categoria</button><button className="secondary-button" onClick={() => setSheet({ type: 'budget', category: sheet.category })}>Manter categoria</button></div>}
         {sheet.type === 'transaction' && <div className="detail-sheet">
-          <span className={`row-icon large${isIncome(sheet.transaction) ? ' income' : ''}`}><Icon name={isIncome(sheet.transaction) ? 'wallet' : categoryIcon(sheet.transaction.category)} /></span><h3>{sheet.transaction.name}</h3><strong className={isIncome(sheet.transaction) ? 'income' : undefined}>{isIncome(sheet.transaction) ? '+' : '−'} {money(sheet.transaction.amount)}</strong>
+          <TransactionIcon name={sheet.transaction.name} category={sheet.transaction.category} income={isIncome(sheet.transaction)} paymentMethod={sheet.transaction.paymentMethod} size="large" /><h3>{sheet.transaction.name}</h3><strong className={isIncome(sheet.transaction) ? 'income' : undefined}>{isIncome(sheet.transaction) ? '+' : '−'} {money(sheet.transaction.amount)}</strong>
           <div>
             <span>Tipo<b>{isIncome(sheet.transaction) ? 'Receita' : 'Gasto'}</b></span>
             <span>Categoria<b>{sheet.transaction.category}</b></span>

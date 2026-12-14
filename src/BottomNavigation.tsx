@@ -1,12 +1,13 @@
 import type { IconName, View } from './finance'
 import { Avatar, Brand, Icon } from './ui'
 
-type MainView = Extract<View, 'home' | 'transactions' | 'goals' | 'premium'>
+type MainView = Extract<View, 'home' | 'transactions' | 'goals' | 'assistant'>
 
 const destinations: { view: MainView; label: string; icon: IconName }[] = [
   { view: 'home', label: 'Home', icon: 'home' },
   { view: 'transactions', label: 'Transações', icon: 'repeat' },
   { view: 'goals', label: 'Metas', icon: 'target' },
+  { view: 'assistant', label: 'Assistente', icon: 'spark' },
 ]
 
 export default function BottomNavigation({
@@ -35,7 +36,9 @@ export default function BottomNavigation({
       <div className="bottom-navigation-items">
         {destinations.map((destination) => {
           const currentPage = view === destination.view
-          const parentSection = (view === 'cards' || view === 'invoice') && destination.view === 'home'
+          const parentSection =
+            ((view === 'cards' || view === 'invoice') && destination.view === 'home')
+            || (view === 'premium' && destination.view === 'assistant')
           return <button
             className="bottom-navigation-item"
             key={destination.view}
@@ -48,7 +51,6 @@ export default function BottomNavigation({
             <span>{destination.label}</span>
           </button>
         })}
-        <button className="bottom-navigation-item bottom-navigation-premium" type="button" data-active={view === 'premium' || view === 'assistant'} aria-current={view === 'premium' ? 'page' : view === 'assistant' ? 'location' : undefined} aria-label="Conhecer o Flux Plus" title="Flux Plus" onClick={() => onNavigate('premium')}><span className="bottom-navigation-icon"><Icon name="spark" /><span className="bottom-navigation-premium-badge">PLUS</span></span><span>IA</span></button>
       </div>
       <button className="desktop-nav-profile" type="button" onClick={onOpenAccount} aria-label={unreadNotifications > 0 ? `Abrir conta (${unreadNotifications} notificações não lidas)` : 'Abrir conta'}>
         <span className="desktop-nav-greeting"><span>Olá,</span><strong>{firstName}</strong></span>
